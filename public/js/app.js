@@ -2,7 +2,7 @@
 import { icon } from './icons.js';
 import { startRouter } from './router.js';
 import { initTimer, subscribe } from './timer.js';
-import { getTheme, setTheme, applyA11y } from './settings.js';
+import { getTheme, setTheme, themeOrigin, applyA11y } from './settings.js';
 import { aiRequestsLeft, DAILY_LIMIT, hasOwnKey } from './ai-client.js';
 import { openDB } from './db.js';
 import { formatClock, toast, $ } from './ui.js';
@@ -77,7 +77,9 @@ async function main() {
   renderNav();
   renderThemeButton();
   await applyA11y();
-  $('#theme-toggle').addEventListener('click', () => setTheme(getTheme() === 'dark' ? 'light' : 'dark'));
+  $('#theme-toggle').addEventListener('click', (e) =>
+    setTheme(getTheme() === 'dark' ? 'light' : 'dark', themeOrigin(e, e.currentTarget))
+  );
   window.addEventListener('theme-changed', renderThemeButton);
 
   await initTimer();

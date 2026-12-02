@@ -1,7 +1,7 @@
 // Settings: Pomodoro durations, theme, AI language, accessibility, data export/import/reset,
 // storage used, and the About / societal impact card.
 import { getAll, putMany, clear, clearAll, STORE_NAMES, KEY_PATHS, storageEstimate } from '../db.js';
-import { getSetting, setSetting, getTheme, setTheme, clearSettingsCache, LANGUAGE_OPTIONS, POMODORO_LIMITS } from '../settings.js';
+import { getSetting, setSetting, getTheme, setTheme, themeOrigin, clearSettingsCache, LANGUAGE_OPTIONS, POMODORO_LIMITS } from '../settings.js';
 import { aiRequestsLeft, resetAiUsage, DAILY_LIMIT, getUserKey, setUserKey } from '../ai-client.js';
 import { icon } from '../icons.js';
 import { esc, toast, confirmModal, formatBytes, dateKey, setLoading, checkNumberField, $ } from '../ui.js';
@@ -150,7 +150,8 @@ export async function render(root) {
   page.addEventListener('change', async (e) => {
     const key = e.target.dataset.switch;
     if (key === 'theme') {
-      setTheme(e.target.checked ? 'dark' : 'light');
+      // The change event has no pointer position, so spread from the switch itself.
+      setTheme(e.target.checked ? 'dark' : 'light', themeOrigin(null, e.target.closest('label') || e.target));
     } else if (key) {
       await setSetting('a11y', { ...(await getSetting('a11y')), [key]: e.target.checked });
     }

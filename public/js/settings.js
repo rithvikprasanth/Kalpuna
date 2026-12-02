@@ -62,7 +62,7 @@ export function getTheme() {
   }
 }
 
-export function setTheme(theme) {
+function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   try {
     localStorage.setItem('lp-theme', theme);
@@ -70,6 +70,39 @@ export function setTheme(theme) {
     /* storage blocked: theme still applies for this visit */
   }
   window.dispatchEvent(new CustomEvent('theme-changed', { detail: theme }));
+}
+
+// Change the theme. If `origin` is given ({ x, y } in viewport pixels), the new theme
+// spreads out as a growing circle from that point (View Transitions API).
+// Browsers without the API, and users who prefer reduced motion, get an instant switch.
+export function setTheme(theme, origin) {
+  const root = document.documentElement;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!origin || reduce || !document.startViewTransition || root.dataset.theme === theme) {
+    applyTheme(theme);
+    return;
+  }
+  const { x, y } = origin;
+  // The circle must grow until it covers the farthest corner of the window.
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  root.classList.add('theme-switching'); // pauses colour transitions so the reveal stays crisp
+  const transition = document.startViewTransition(() => applyTheme(theme));
+  transition.ready
+    .then(() => {
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 1100, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' }
+      );
+    })
+    .catch(() => {});
+  transition.finished.finally(() => root.classList.remove('theme-switching'));
+}
+
+// Where a theme spread should start: the click point, or the element's centre for keyboard use.
+export function themeOrigin(event, el) {
+  if (event && event.clientX + event.clientY > 0) return { x: event.clientX, y: event.clientY };
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 }
 
 export async function applyA11y() {

@@ -853,3 +853,14 @@ h2 { letter-spacing: -0.02em; }
 }
 .brand-mark svg { width: 24px; height: 24px; position: relative; z-index: 1; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)); }
 :root[data-theme='dark'] .brand-mark { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 12px rgba(0, 0, 0, 0.5); }
+
+/* ---------- 10. Theme switch: the new theme spreads out from the click ----------
+   setTheme() (js/settings.js) runs a View Transition and grows a circle clip-path on the new view.
+   Here we turn off the default cross-fade and pause colour transitions while it runs. */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after { transition: none !important; }
