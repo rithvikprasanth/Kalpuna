@@ -3,7 +3,6 @@
 import { getAll, putMany, clear, clearAll, STORE_NAMES, KEY_PATHS, storageEstimate } from '../db.js';
 import { getSetting, setSetting, getTheme, setTheme, clearSettingsCache, LANGUAGE_OPTIONS, POMODORO_LIMITS } from '../settings.js';
 import { aiRequestsLeft, resetAiUsage, DAILY_LIMIT, getUserKey, setUserKey } from '../ai-client.js';
-import { PLAN } from '../plan.js';
 import { icon } from '../icons.js';
 import { esc, toast, confirmModal, formatBytes, dateKey, setLoading, checkNumberField, $ } from '../ui.js';
 
@@ -92,11 +91,11 @@ export async function render(root) {
         </section>
 
         <section class="card" aria-labelledby="s-about">
-          <div class="card-header"><h2 id="s-about">About LearnPath</h2><span class="badge badge-warning">${icon('clock')}${PLAN.notice}</span></div>
+          <div class="card-header"><h2 id="s-about">About LearnPath</h2><span class="badge">${icon('heart')}Open source</span></div>
           <div class="stack">
             <p class="small">LearnPath is built for students who can't afford paid coaching or study apps, especially first-generation learners and students in smaller towns.</p>
             <ul class="impact-list">
-              <li>${icon('heart')}<span><strong>Free for a limited time.</strong> No subscription, no ads, no payment and no sign-up right now. Paid plans may be added later.</span></li>
+              <li>${icon('heart')}<span><strong>Free and open source.</strong> No subscription, no ads, no payment and no sign-up. The code is MIT-licensed on GitHub, so anyone can read it, run it or improve it.</span></li>
               <li>${icon('lock')}<span><strong>Private by design.</strong> No accounts and no database of students. PDFs and progress stay in your browser. Only the text of one page is sent to the AI, and only when you click an AI button.</span></li>
               <li>${icon('globe')}<span><strong>Regional languages.</strong> English, Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali and Marathi.</span></li>
               <li>${icon('eye')}<span><strong>Accessible.</strong> Read aloud, an easy-to-read font, large text, full keyboard use and high-contrast colors.</span></li>
@@ -192,7 +191,7 @@ export async function render(root) {
   // AI usage: show today's count and let the student reset it.
   const showUsage = async () => {
     const left = await aiRequestsLeft();
-    $('#s-ai-used', page).textContent = `${DAILY_LIMIT - left} of ${DAILY_LIMIT} used. ${PLAN.noticeLong}`;
+    $('#s-ai-used', page).textContent = `${DAILY_LIMIT - left} of ${DAILY_LIMIT} used.`;
     $('#s-ai-left', page).innerHTML = `${icon('sparkles')}${left} / ${DAILY_LIMIT} left today`;
   };
   showUsage();

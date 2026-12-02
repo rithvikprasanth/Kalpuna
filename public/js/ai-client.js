@@ -6,9 +6,7 @@ import { get, put } from './db.js';
 import { getSetting, setSetting } from './settings.js';
 import { dateKey } from './ui.js';
 
-import { PLAN } from './plan.js';
-
-export const DAILY_LIMIT = PLAN.dailyAiLimit;
+export const DAILY_LIMIT = 50; // AI requests per browser per day (the student can reset it in Settings)
 const CLIENT_TIMEOUT_MS = 62000; // a little longer than the server's 60 s limit
 
 // SHA-256 of a string as hex, used as a short cache key.
