@@ -14,12 +14,27 @@ export const LANGUAGES = {
   mr: 'Marathi',
 };
 
-// Shared reminder about language. JSON keys always stay in English so our code can read them.
+// Each language's name in its own script. Naming the script helps small models switch language.
+const NATIVE_NAMES = {
+  hi: 'हिन्दी', ta: 'தமிழ்', te: 'తెలుగు', kn: 'ಕನ್ನಡ', ml: 'മലയാളം', bn: 'বাংলা', mr: 'मराठी',
+};
+
+// Shared rule about language, used in the system prompt. JSON keys always stay in English so our code can read them.
 function languageRule(language) {
   const name = LANGUAGES[language] || 'English';
   if (name === 'English') return 'Write all text in simple English.';
-  return `Write all human-readable text values in ${name} (use the ${name} script). ` +
-    'Keep JSON keys, numbers and the "correct" index exactly as in the example (in English/digits).';
+  return `LANGUAGE: write every sentence, bullet, question, option and explanation in ${name} (${NATIVE_NAMES[language]}), ` +
+    `using the ${name} script. Do NOT answer in English. The example below is in English only to show the format. ` +
+    'Keep JSON keys, numbers and the "correct" index exactly as in the example (in English/digits). ' +
+    'Technical terms with no common translation may stay in English inside the sentence.';
+}
+
+// Free models tend to copy the language of the example answer, so we repeat the rule
+// right next to the student's page text, where the model looks last.
+function languageReminder(language) {
+  const name = LANGUAGES[language];
+  if (!name || language === 'en') return '';
+  return `\n\n(Answer in ${name} (${NATIVE_NAMES[language]}) only, in the ${name} script, not in English.)`;
 }
 
 // ---------- Roadmap ----------
@@ -133,7 +148,7 @@ export function buildMessages(action, language, input) {
       { role: 'system', content: roadmapSystem(language) },
       { role: 'user', content: roadmapExampleInput },
       { role: 'assistant', content: JSON.stringify(roadmapExampleOutput) },
-      { role: 'user', content: input },
+      { role: 'user', content: input + languageReminder(language) },
     ];
   }
   if (action === 'explain') {
@@ -141,7 +156,7 @@ export function buildMessages(action, language, input) {
       { role: 'system', content: explainSystem(language) },
       { role: 'user', content: 'Page text:\n' + explainExampleInput },
       { role: 'assistant', content: explainExampleOutput },
-      { role: 'user', content: 'Page text:\n' + input },
+      { role: 'user', content: 'Page text:\n' + input + languageReminder(language) },
     ];
   }
   if (action === 'quiz') {
@@ -149,7 +164,7 @@ export function buildMessages(action, language, input) {
       { role: 'system', content: quizSystem(language) },
       { role: 'user', content: 'Page text:\n' + explainExampleInput },
       { role: 'assistant', content: JSON.stringify(quizExampleOutput) },
-      { role: 'user', content: 'Page text:\n' + input },
+      { role: 'user', content: 'Page text:\n' + input + languageReminder(language) },
     ];
   }
   throw new Error('Unknown action');

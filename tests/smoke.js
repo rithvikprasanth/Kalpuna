@@ -71,5 +71,13 @@ check('own key skips the shared limit', r.status === 200, r);
 r = await call('POST', ask, mock, { 'x-user-api-key': 'bad key with spaces' });
 check('badly formatted own key is rejected (400)', r.status === 400, r);
 
+// The prompt must ask for the chosen language right next to the page text (free models copy the English example otherwise).
+const { buildMessages } = await import('../api/prompts.js');
+const hi = buildMessages('explain', 'hi', 'Some page text');
+check('Hindi prompt asks for Hindi in the system rule and next to the page text',
+  /Hindi \(हिन्दी\)/.test(hi[0].content) && /Answer in Hindi/.test(hi.at(-1).content), hi.at(-1).content);
+const en = buildMessages('quiz', 'en', 'Some page text');
+check('English prompt has no extra language reminder', en.at(-1).content === 'Page text:\nSome page text', en.at(-1).content);
+
 console.log(failed ? `\n${failed} check(s) failed` : '\nAll smoke checks passed');
 process.exit(failed ? 1 : 0);

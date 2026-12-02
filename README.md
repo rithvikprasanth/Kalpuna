@@ -15,7 +15,7 @@ Turn a goal into a week-by-week roadmap, then study it with focus timers, your o
 ![Hosted on Vercel](https://img.shields.io/badge/hosting-Vercel%20Hobby-000000)
 ![AI: OpenRouter free models](https://img.shields.io/badge/AI-OpenRouter%20free%20models-005bb5)
 
-<img src="docs/screenshots/dashboard-v2.webp" alt="LearnPath dashboard showing overall progress, focus time, streak and weekly progress" width="100%">
+<img src="docs/screenshots/dashboard-v3.webp" alt="LearnPath dashboard showing overall progress, focus time, streak and weekly progress" width="100%">
 
 </div>
 
@@ -35,16 +35,16 @@ Most study apps want a subscription, an account and your data. LearnPath is buil
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/roadmap-v2.webp" alt="Roadmap with a weekly trail and checkable topics"><br><sub><b>Roadmap.</b> A weekly trail with checkable topics; week nodes fill as you finish.</sub></td>
-    <td width="50%"><img src="docs/screenshots/pomodoro-v2.webp" alt="Pomodoro timer with a countdown ring and session dots"><br><sub><b>Pomodoro.</b> Drift-proof timer, adjustable lengths, every session logged to a topic.</sub></td>
+    <td width="50%"><img src="docs/screenshots/roadmap-v3.webp" alt="Roadmap with a weekly trail and checkable topics"><br><sub><b>Roadmap.</b> A weekly trail with checkable topics; week nodes fill as you finish.</sub></td>
+    <td width="50%"><img src="docs/screenshots/pomodoro-v3.webp" alt="Pomodoro timer with a countdown ring and session dots"><br><sub><b>Pomodoro.</b> Drift-proof timer, adjustable lengths, every session logged to a topic.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/study-buddy-v2.webp" alt="PDF viewer with a page map and an AI explanation"><br><sub><b>Study viewer + Study Buddy.</b> A page-completion map and a simple-words AI explanation.</sub></td>
-    <td width="50%"><img src="docs/screenshots/focus-blocks-v2.webp" alt="Focus blocks planner"><br><sub><b>Focus blocks.</b> Plan study sessions by day or week and start one in a click.</sub></td>
+    <td width="50%"><img src="docs/screenshots/study-buddy-v3.webp" alt="PDF viewer with a page map and an AI explanation"><br><sub><b>Study viewer + Study Buddy.</b> A page-completion map and a simple-words AI explanation.</sub></td>
+    <td width="50%"><img src="docs/screenshots/focus-blocks-v3.webp" alt="Focus blocks planner"><br><sub><b>Focus blocks.</b> Plan study sessions by day or week and start one in a click.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/dashboard-dark-v2.webp" alt="Dashboard in the dark theme"><br><sub><b>Dark theme.</b> A calm graphite dark mode; every screen works in light and dark.</sub></td>
-    <td width="50%"><img src="docs/screenshots/settings-v2.webp" alt="Settings page with accessibility options and data export"><br><sub><b>Settings.</b> Accessibility, language, your own AI key, backup and reset.</sub></td>
+    <td width="50%"><img src="docs/screenshots/dashboard-dark-v3.webp" alt="Dashboard in the dark theme"><br><sub><b>Dark theme.</b> A calm graphite dark mode; every screen works in light and dark.</sub></td>
+    <td width="50%"><img src="docs/screenshots/settings-v3.webp" alt="Settings page with accessibility options and data export"><br><sub><b>Settings.</b> Accessibility, language, your own AI key, backup and reset.</sub></td>
   </tr>
 </table>
 
