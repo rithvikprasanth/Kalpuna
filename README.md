@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/logo.svg" alt="LearnPath logo" width="88">
+
 # LearnPath
 
 **A free, private, AI-powered study planner.**<br>
@@ -7,13 +9,13 @@ Turn a goal into a week-by-week roadmap, then study it with focus timers, your o
 
 [**Open the live app**](https://learnpath-fawn.vercel.app) · [API reference](API.md) · [Contributing](CONTRIBUTING.md)
 
-![License: MIT](https://img.shields.io/badge/license-MIT-4f46e5)
-![No build step](https://img.shields.io/badge/build-none-15803d)
+![License: MIT](https://img.shields.io/badge/license-MIT-005bb5)
+![No build step](https://img.shields.io/badge/build-none-136a29)
 ![Vanilla JS](https://img.shields.io/badge/frontend-vanilla%20JS-f7df1e?logoColor=black)
 ![Hosted on Vercel](https://img.shields.io/badge/hosting-Vercel%20Hobby-000000)
-![AI: OpenRouter free models](https://img.shields.io/badge/AI-OpenRouter%20free%20models-6d28d9)
+![AI: OpenRouter free models](https://img.shields.io/badge/AI-OpenRouter%20free%20models-005bb5)
 
-<img src="docs/screenshots/dashboard.webp" alt="LearnPath dashboard showing overall progress, focus time, streak and weekly progress" width="100%">
+<img src="docs/screenshots/dashboard-v2.webp" alt="LearnPath dashboard showing overall progress, focus time, streak and weekly progress" width="100%">
 
 </div>
 
@@ -32,16 +34,16 @@ Most study apps want a subscription, an account and your data. LearnPath is buil
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/roadmap.webp" alt="Roadmap with a weekly trail and checkable topics"><br><sub><b>Roadmap.</b> A weekly trail with checkable topics; week nodes fill as you finish.</sub></td>
-    <td width="50%"><img src="docs/screenshots/pomodoro.webp" alt="Pomodoro timer with a countdown ring and session dots"><br><sub><b>Pomodoro.</b> Drift-proof timer, adjustable lengths, every session logged to a topic.</sub></td>
+    <td width="50%"><img src="docs/screenshots/roadmap-v2.webp" alt="Roadmap with a weekly trail and checkable topics"><br><sub><b>Roadmap.</b> A weekly trail with checkable topics; week nodes fill as you finish.</sub></td>
+    <td width="50%"><img src="docs/screenshots/pomodoro-v2.webp" alt="Pomodoro timer with a countdown ring and session dots"><br><sub><b>Pomodoro.</b> Drift-proof timer, adjustable lengths, every session logged to a topic.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/study-buddy.webp" alt="PDF viewer with a page map and an AI explanation"><br><sub><b>Study viewer + Study Buddy.</b> A page-completion map and a simple-words AI explanation.</sub></td>
-    <td width="50%"><img src="docs/screenshots/focus-blocks.webp" alt="Focus blocks planner"><br><sub><b>Focus blocks.</b> Plan study sessions by day or week and start one in a click.</sub></td>
+    <td width="50%"><img src="docs/screenshots/study-buddy-v2.webp" alt="PDF viewer with a page map and an AI explanation"><br><sub><b>Study viewer + Study Buddy.</b> A page-completion map and a simple-words AI explanation.</sub></td>
+    <td width="50%"><img src="docs/screenshots/focus-blocks-v2.webp" alt="Focus blocks planner"><br><sub><b>Focus blocks.</b> Plan study sessions by day or week and start one in a click.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/dashboard-dark.webp" alt="Dashboard in the dark theme"><br><sub><b>Dark theme.</b> Every screen works in light and dark.</sub></td>
-    <td width="50%"><img src="docs/screenshots/settings.webp" alt="Settings page with accessibility options and data export"><br><sub><b>Settings.</b> Accessibility, language, your own AI key, backup and reset.</sub></td>
+    <td width="50%"><img src="docs/screenshots/dashboard-dark-v2.webp" alt="Dashboard in the dark theme"><br><sub><b>Dark theme.</b> A calm graphite dark mode; every screen works in light and dark.</sub></td>
+    <td width="50%"><img src="docs/screenshots/settings-v2.webp" alt="Settings page with accessibility options and data export"><br><sub><b>Settings.</b> Accessibility, language, your own AI key, backup and reset.</sub></td>
   </tr>
 </table>
 
@@ -68,6 +70,7 @@ Browser (vanilla JS, IndexedDB)  ──POST /api/ai──▶  Vercel function  �
 ```
 
 - **Frontend:** plain HTML, one `styles.css` built on design tokens, and ES modules. No framework and no build step.
+- **Design:** an Apple-inspired "liquid glass" look: frosted translucent panels, capsule buttons and iOS-style switches. It falls back to solid surfaces when the browser lacks blur support or the user asks for reduced transparency, and keeps WCAG AA contrast in both themes.
 - **Backend:** one serverless function, [`api/ai.js`](api/ai.js) (Node.js, built-in `fetch`). No server database.
 - **Storage:** IndexedDB via a small wrapper, [`public/js/db.js`](public/js/db.js). `localStorage` only holds the theme, the running timer and an optional personal AI key.
 - **Libraries** (installed with npm, copied to `public/vendor` by `npm run vendor` and committed): `pdfjs-dist`, `chart.js`, `@fontsource/inter`, `@fontsource/atkinson-hyperlegible`.
@@ -154,7 +157,7 @@ public/js/           db, router, timer, AI client, progress roll-up, UI componen
 public/vendor/       pdf.js, chart.js, fonts (copied by npm run vendor)
 dev-server.js        local server: static files + POST /api/ai
 tests/smoke.js       API smoke tests
-docs/screenshots/    images used in this README
+docs/                logo and the screenshots used in this README
 ```
 
 ## Contributing
