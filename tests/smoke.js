@@ -3,7 +3,7 @@
 import handler from '../api/ai.js';
 
 // A fake request/response pair that looks like what Vercel and dev-server.js pass in.
-async function call(method, body, env = {}) {
+async function call(method, body, env = {}, headers = {}) {
   const saved = { ...process.env };
   Object.assign(process.env, env);
   for (const [k, v] of Object.entries(env)) if (v === undefined) delete process.env[k];
@@ -15,7 +15,7 @@ async function call(method, body, env = {}) {
     end(text) { this.body = text; },
     headersSent: false,
   };
-  await handler({ method, body }, res);
+  await handler({ method, body, headers }, res);
   process.env = saved;
   return { status: res.statusCode, json: JSON.parse(res.body) };
 }
@@ -53,6 +53,23 @@ for (const action of ['roadmap', 'explain', 'quiz']) {
   r = await call('POST', { action, language: 'hi', input: 'Some text' }, { AI_MOCK: '1' });
   check(`mock ${action} returns ok`, r.status === 200 && r.json.ok && r.json.data, r);
 }
+
+// Server-side rate limit (shared key): the 9th request in a minute from one IP is refused.
+const mock = { AI_MOCK: '1' };
+const ask = { action: 'explain', language: 'en', input: 'Some text' };
+const flood = { 'x-real-ip': '203.0.113.7' };
+let last;
+for (let i = 0; i < 9; i++) last = await call('POST', ask, mock, flood);
+check('9th request/minute from one IP gets 429 + friendly message', last.status === 429 && last.json.error === 'too_many_requests', last);
+r = await call('POST', ask, mock, { 'x-real-ip': '203.0.113.8' });
+check('a different IP is not affected', r.status === 200, r);
+
+// Bring-your-own-key: skips the shared limit, bad format is rejected.
+const own = { 'x-real-ip': '203.0.113.7', 'x-user-api-key': 'sk-or-v1-' + 'a'.repeat(30) };
+r = await call('POST', ask, mock, own);
+check('own key skips the shared limit', r.status === 200, r);
+r = await call('POST', ask, mock, { 'x-user-api-key': 'bad key with spaces' });
+check('badly formatted own key is rejected (400)', r.status === 400, r);
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nAll smoke checks passed');
 process.exit(failed ? 1 : 0);

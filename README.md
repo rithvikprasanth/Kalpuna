@@ -58,6 +58,9 @@ Then the server **checks** every answer. It pulls out the JSON, validates every 
 Free-tier safety:
 - The function only accepts the 3 actions and the 8 languages, and caps the input at 4,000 characters. It is **not** a general proxy.
 - The OpenRouter key lives only in a server environment variable. It is never in the browser and never committed.
+- **Server-side limits on the shared key:** per IP 8 requests/minute and 80/day, and 18/minute for everyone together (OpenRouter's free tier allows 20/minute). These are kept in memory, so they are best-effort (a cold start resets them) but stop a script from draining the quota in minutes.
+- **Bring your own key:** in **Settings → Use your own AI key** a student can paste a free OpenRouter key. It is kept only in that browser's `localStorage` (never in the IndexedDB backup), sent in an `X-User-Api-Key` header for the request, never stored or logged by the server, and skips the shared limits.
+- **Security headers** (`vercel.json`): a strict Content-Security-Policy (no inline scripts, same-origin only, no framing), `nosniff`, no referrer, and a locked-down Permissions-Policy. `dev-server.js` sends the same headers, so problems show up locally.
 - Each browser can make 50 AI requests per day ("48 of 50 AI requests left today"), and the student can reset the count in **Settings → AI language → Reset usage**. Answers are cached in IndexedDB. The real cap is OpenRouter's free tier (50 requests/day for the whole account, shared by every visitor).
 - A list of up to 3 free fallback models (`OPENROUTER_MODELS`) is tried in order if one is busy. "Thinking" (reasoning) is turned off, which makes answers about twice as fast and stops long plans from being cut off.
 - If the AI fails or hits the rate limit (429), students see a friendly message and the rest of the app keeps working.

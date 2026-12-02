@@ -7,7 +7,46 @@ import { buildMessages, LANGUAGES, RETRY_REMINDER } from './prompts.js';
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const ACTIONS = ['roadmap', 'explain', 'quiz'];
 const MAX_INPUT = 4000;
+// Server-side limits for the SHARED key (best effort: serverless instances keep this in memory,
+// so a cold start resets it; it still stops a script from draining the free quota in minutes).
+const LIMITS = { perIpPerMinute: 8, perIpPerDay: 80, allPerMinute: 18 }; // OpenRouter free: 20 requests/min
+const hits = new Map(); // ip -> timestamps of the last 24 hours
+let allHits = [];
 const TIME_BUDGET_MS = 55000; // the function may run 60 s (vercel.json); stop the AI call at 55 s
+
+// ---------- rate limit (shared key only) ----------
+function clientIp(req) {
+  const h = req.headers || {};
+  const first = (v) => (typeof v === 'string' ? v.split(',')[0].trim() : '');
+  return first(h['x-real-ip']) || first(h['x-forwarded-for']) || req.socket?.remoteAddress || 'unknown';
+}
+
+// Returns 0 if the request may go ahead, or the number of seconds to wait.
+export function checkRateLimit(ip, now = Date.now()) {
+  const minuteAgo = now - 60 * 1000;
+  const dayAgo = now - 24 * 60 * 60 * 1000;
+  allHits = allHits.filter((t) => t > minuteAgo);
+  if (allHits.length >= LIMITS.allPerMinute) return 30;
+  const dayList = (hits.get(ip) || []).filter((t) => t > dayAgo);
+  const minuteList = dayList.filter((t) => t > minuteAgo);
+  if (minuteList.length >= LIMITS.perIpPerMinute) return 30;
+  if (dayList.length >= LIMITS.perIpPerDay) return 3600;
+  dayList.push(now);
+  allHits.push(now);
+  hits.set(ip, dayList);
+  if (hits.size > 5000) { // keep memory small: drop the oldest visitors
+    for (const key of hits.keys()) { hits.delete(key); if (hits.size <= 4000) break; }
+  }
+  return 0;
+}
+
+// A student's own OpenRouter key (sent in a header, used for this one request, never stored or logged).
+function readUserKey(req) {
+  const value = (req.headers || {})['x-user-api-key'];
+  if (value === undefined) return { key: null };
+  if (typeof value !== 'string' || !/^[\x21-\x7e]{20,200}$/.test(value.trim())) return { invalid: true };
+  return { key: value.trim() };
+}
 
 // ---------- small helpers ----------
 function send(res, status, body) {
@@ -130,7 +169,7 @@ function mockData(action) {
 }
 
 // ---------- the OpenRouter call ----------
-async function callOpenRouter(messages, models, timeoutMs) {
+async function callOpenRouter(messages, models, timeoutMs, apiKey) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -138,7 +177,7 @@ async function callOpenRouter(messages, models, timeoutMs) {
       method: 'POST',
       signal: controller.signal,
       headers: {
-        Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+        Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
         'X-Title': 'LearnPath',
       },
@@ -156,6 +195,7 @@ async function callOpenRouter(messages, models, timeoutMs) {
     });
     const data = await response.json().catch(() => ({}));
     const errCode = data?.error?.code;
+    if (response.status === 401 || errCode === 401) return { error: 'invalid_key' };
     if (response.status === 429 || errCode === 429) return { error: 'rate_limited' };
     if (!response.ok || data.error) {
       console.error('[api/ai] OpenRouter error', response.status, data?.error?.message || '');
@@ -174,10 +214,11 @@ async function callOpenRouter(messages, models, timeoutMs) {
 const FRIENDLY = {
   rate_limited: 'The free AI is busy right now (rate limit reached). Please try again in a minute.',
   timeout: 'The free AI took too long to answer. Please try again.',
+  invalid_key: 'OpenRouter did not accept that API key. Check it in Settings, or remove it to use the shared AI.',
   upstream: 'The AI service had a problem. Please try again in a moment.',
   bad_output: 'The AI gave an answer we could not read. Please try again.',
 };
-const STATUS = { rate_limited: 429, timeout: 504, upstream: 502, bad_output: 502 };
+const STATUS = { invalid_key: 401, rate_limited: 429, timeout: 504, upstream: 502, bad_output: 502 };
 
 // ---------- handler (works on Vercel and in dev-server.js) ----------
 export default async function handler(req, res) {
@@ -196,10 +237,25 @@ export default async function handler(req, res) {
   if (typeof input !== 'string' || !input.trim()) return fail(res, 400, 'bad_request', 'Input is empty.');
   if (input.length > MAX_INPUT) return fail(res, 400, 'bad_request', `Input is too long (max ${MAX_INPUT} characters).`);
 
+  const user = readUserKey(req);
+  if (user.invalid) return fail(res, 400, 'bad_request', 'The API key looks wrong. It should be one line with no spaces.');
+
+  // Shared key: apply the server-side limits. A student's own key skips them (it has its own quota).
+  if (!user.key) {
+    const wait = checkRateLimit(clientIp(req));
+    if (wait) {
+      res.setHeader('Retry-After', String(wait));
+      return fail(res, 429, 'too_many_requests', wait > 60
+        ? "You have used today's share of the free AI. Try again tomorrow, or add your own free OpenRouter key in Settings."
+        : 'Too many AI requests too quickly. Please wait a minute and try again.');
+    }
+  }
+
   if (process.env.AI_MOCK === '1') {
     return send(res, 200, { ok: true, action, model: 'mock', data: mockData(action) });
   }
-  if (!process.env.OPENROUTER_API_KEY) {
+  const apiKey = user.key || process.env.OPENROUTER_API_KEY;
+  if (!apiKey) {
     return fail(res, 500, 'no_key', 'The AI is not set up yet (the server has no OpenRouter key).');
   }
 
@@ -208,7 +264,7 @@ export default async function handler(req, res) {
   const messages = buildMessages(action, language, input.trim());
 
   // First try.
-  let result = await callOpenRouter(messages, models, TIME_BUDGET_MS);
+  let result = await callOpenRouter(messages, models, TIME_BUDGET_MS, apiKey);
   if (result.error) return fail(res, STATUS[result.error], result.error, FRIENDLY[result.error]);
   let data = parseReply(action, result.text, result.model);
 
@@ -216,7 +272,7 @@ export default async function handler(req, res) {
   const left = TIME_BUDGET_MS - (Date.now() - started);
   if (!data && left > 15000) {
     const retryMessages = [...messages, { role: 'assistant', content: result.text.slice(0, 6000) }, { role: 'user', content: RETRY_REMINDER }];
-    result = await callOpenRouter(retryMessages, models, left);
+    result = await callOpenRouter(retryMessages, models, left, apiKey);
     if (result.error) return fail(res, STATUS[result.error], result.error, FRIENDLY[result.error]);
     data = parseReply(action, result.text, result.model);
   }

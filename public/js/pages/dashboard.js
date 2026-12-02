@@ -2,7 +2,7 @@
 // weekly focus chart, upcoming focus blocks, quiz average and AI requests left.
 import { getAll, getAllByIndex, get } from '../db.js';
 import { getActivePath, pathProgress } from '../progress.js';
-import { aiRequestsLeft, DAILY_LIMIT } from '../ai-client.js';
+import { aiRequestsLeft, DAILY_LIMIT, hasOwnKey } from '../ai-client.js';
 import { barChart, focusMinutesByDay, startOfWeek, addDays } from '../charts.js';
 import { icon } from '../icons.js';
 import { esc, ring, progressBar, emptyState, formatMinutes, dateKey, clampPct, skeleton, $ } from '../ui.js';
@@ -28,7 +28,7 @@ export async function render(root) {
     ['timer', 'Focus this week', formatMinutes(weekMinutes), 'Monday to Sunday'],
     ['flame', 'Study streak', `${streak} ${streak === 1 ? 'day' : 'days'}`, streak ? 'Keep it going!' : 'Study today to start one'],
     ['quiz', 'Quiz average', quizAvg === null ? 'n/a' : `${Math.round(quizAvg)}%`, `${quizzes.length} quiz${quizzes.length === 1 ? '' : 'zes'} taken`],
-    ['sparkles', 'AI requests left', `${aiLeft} / ${DAILY_LIMIT}`, 'Resets every day'],
+    ['sparkles', 'AI requests left', hasOwnKey() ? 'Own key' : `${aiLeft} / ${DAILY_LIMIT}`, hasOwnKey() ? 'No daily limit here' : 'Resets every day'],
     ['file', 'Pages read', String(prog ? await pagesRead(prog.materials) : 0), prog ? `${prog.materials.length} PDF${prog.materials.length === 1 ? '' : 's'} in this roadmap` : 'Upload PDFs to track'],
   ];
 

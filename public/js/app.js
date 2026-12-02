@@ -3,7 +3,7 @@ import { icon } from './icons.js';
 import { startRouter } from './router.js';
 import { initTimer, subscribe } from './timer.js';
 import { getTheme, setTheme, applyA11y } from './settings.js';
-import { aiRequestsLeft, DAILY_LIMIT } from './ai-client.js';
+import { aiRequestsLeft, DAILY_LIMIT, hasOwnKey } from './ai-client.js';
 import { PLAN } from './plan.js';
 import { openDB } from './db.js';
 import { formatClock, toast, $ } from './ui.js';
@@ -48,6 +48,7 @@ function renderThemeButton() {
 }
 
 async function renderQuota() {
+  if (hasOwnKey()) { $('#ai-quota').textContent = 'Using your own AI key'; return; }
   const left = await aiRequestsLeft();
   $('#ai-quota').innerHTML = `${left} of ${DAILY_LIMIT} AI requests left today${PLAN.freeForLimitedTime ? `<br><a class="plan-note" href="#/settings">${PLAN.notice}</a>` : ''}`;
 }

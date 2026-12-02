@@ -34,7 +34,12 @@ Phase 4: polish pass and final README (see git log)
 - Roadmap form limits: 1-25 hours/week and 1-25 weeks (about half a year), at the user's request. Values are checked while typing (too-high/invalid shows a message at once; empty is flagged on Generate) and are never changed silently. Fields start empty with placeholders. A 52-week test took 43 s (too close to the 55 s limit), so 25 weeks is the safe maximum.
 - CLAUDE.md and .claude/ are not committed (they're the local brief, not app code).
 
+## Update 2026-12-02 (audit follow-up)
+- Live site: https://learnpath-fawn.vercel.app (deployed; one real explain call confirmed working).
+- Added server-side rate limits for the shared key (in-memory, best effort), bring-your-own-OpenRouter-key (localStorage + X-User-Api-Key header), and security headers/CSP in vercel.json (theme script moved to public/js/theme-init.js). Smoke test covers the limit and own key.
+
 ## Known issues
+- Server rate limit is per function instance (in memory); a persistent store (Upstash/Vercel KV) would make it exact.
 - Free models can still be busy at peak times; the app retries automatically and then asks the student to try again.
 - Vercel env var OPENROUTER_MODELS must match .env (third model changed from ERNIE to gemma-4-26b-a4b-it).
 - Playwright is not installed, so the 1280px checks were done in the Claude desktop browser pane instead.

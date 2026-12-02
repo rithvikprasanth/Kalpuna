@@ -24,6 +24,10 @@ if (existsSync(envFile)) {
   }
 }
 
+// Same security headers as vercel.json, so a CSP problem shows up locally too.
+let securityHeaders = [];
+try { securityHeaders = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8')).headers?.[0]?.headers || []; } catch { /* none */ }
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -98,6 +102,7 @@ async function handleStatic(req, res) {
 }
 
 const server = http.createServer((req, res) => {
+  for (const { key, value } of securityHeaders) res.setHeader(key, value);
   if (req.url.split('?')[0] === '/api/ai') {
     if (req.method === 'POST') return handleApi(req, res);
     res.statusCode = 405;

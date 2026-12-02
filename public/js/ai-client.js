@@ -18,6 +18,18 @@ async function hash(text) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+// The student's own OpenRouter key lives only in this browser's localStorage (not in the
+// IndexedDB backup, so Export never contains it). It is sent to our function in a header.
+const KEY_STORAGE = 'lp-user-key';
+export function getUserKey() {
+  try { return localStorage.getItem(KEY_STORAGE) || ''; } catch { return ''; }
+}
+export function setUserKey(key) {
+  try { key ? localStorage.setItem(KEY_STORAGE, key.trim()) : localStorage.removeItem(KEY_STORAGE); } catch { /* storage blocked */ }
+  window.dispatchEvent(new Event('ai-usage-changed'));
+}
+export const hasOwnKey = () => !!getUserKey();
+
 async function getUsage() {
   const usage = await getSetting('aiUsage');
   return usage.date === dateKey() ? usage : { date: dateKey(), count: 0 };
@@ -66,7 +78,8 @@ export async function askAI(action, input, language, { isRetry = false } = {}) {
   if (cached) return { ok: true, data: cached.data, cached: true };
 
   // 2. Daily limit for this browser.
-  if (!isRetry && (await aiRequestsLeft()) <= 0) {
+  const ownKey = getUserKey(); // own key: no browser limit (OpenRouter enforces that key's own quota)
+  if (!ownKey && !isRetry && (await aiRequestsLeft()) <= 0) {
     return { ok: false, error: 'daily_limit', message: `You have used all ${DAILY_LIMIT} AI requests for today. They reset tomorrow, or you can reset them in Settings.` };
   }
 
@@ -76,14 +89,14 @@ export async function askAI(action, input, language, { isRetry = false } = {}) {
   try {
     const response = await fetch('/api/ai', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(ownKey ? { 'X-User-Api-Key': ownKey } : {}) },
       body: JSON.stringify({ action, language, input }),
       signal: controller.signal,
     });
     const body = await response.json().catch(() => null);
 
     // Requests that reached the AI service count toward today's limit.
-    if (!isRetry && (!body || !['bad_request', 'no_key'].includes(body.error))) await countRequest();
+    if (!ownKey && !isRetry && (!body || !['bad_request', 'no_key'].includes(body.error))) await countRequest();
 
     if (!body && response.status === 504) return { ok: false, error: 'timeout', message: 'The free AI took too long to answer. Please try again; it is often faster the second time.' };
     if (!body) return { ok: false, error: 'network', message: 'Could not reach the AI service. Check your internet connection.' };

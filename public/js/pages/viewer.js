@@ -2,7 +2,7 @@
 // and use the AI Study Buddy (Explain simply, Quiz me, Read aloud) on the current page.
 import { get, put, getAllByIndex, uid } from '../db.js';
 import { openPdf, pageText, closePdf } from '../pdf-loader.js';
-import { askAI, aiRequestsLeft, DAILY_LIMIT } from '../ai-client.js';
+import { askAI, aiRequestsLeft, DAILY_LIMIT, hasOwnKey } from '../ai-client.js';
 import { getSetting, LANGUAGE_OPTIONS, SPEECH_LANG } from '../settings.js';
 import { icon } from '../icons.js';
 import { esc, toast, progressBar, emptyState, alertBox, setLoading, clampPct, $, $$ } from '../ui.js';
@@ -141,7 +141,7 @@ export async function render(root, { param, query }) {
   }
 
   async function renderAiLeft() {
-    els.aiLeft.textContent = `${await aiRequestsLeft()}/${DAILY_LIMIT} AI left`;
+    els.aiLeft.textContent = hasOwnKey() ? 'Own AI key' : `${await aiRequestsLeft()}/${DAILY_LIMIT} AI left`;
   }
 
   // ---------- saving reading progress ----------

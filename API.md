@@ -16,7 +16,7 @@ All study data lives in the browser (IndexedDB database `learnpath`, version 1).
 | `ai_cache` | `key` | none | `key (action+language+input hash), action, language, data, createdAt` |
 | `settings` | `key` | none | `key, value`. Keys: `pomodoro`, `language`, `a11y`, `aiUsage {date, count}`, `reader:<materialId> {lastPage, zoom}` (kept apart so page turns never rewrite the PDF Blob) |
 
-`localStorage` holds only `lp-theme` and `lp-pomodoro` (the running timer state).
+`localStorage` holds only `lp-theme`, `lp-pomodoro` (the running timer state) and `lp-user-key` (optional own OpenRouter key; never exported).
 
 Progress roll-up: material % = completed pages / total pages. Topic % = 100 if checked done, else the average of its materials (0 if none). Week % = average topic %. Overall % = average topic % of the active roadmap.
 
@@ -27,6 +27,8 @@ Request (JSON):
 ```json
 { "action": "roadmap | explain | quiz", "language": "en", "input": "string, max 4000 chars" }
 ```
+
+Optional header `X-User-Api-Key: <student's own OpenRouter key>` (20-200 printable characters, no spaces). If present it is used instead of the server key and the shared rate limits are skipped. It is never stored or logged.
 
 - `language`: one of `en, hi, ta, te, kn, ml, bn, mr`.
 - `input`: for `roadmap`, a short text with goal, level, hours/week and weeks. For `explain` and `quiz`, the text of one PDF page.
@@ -49,7 +51,9 @@ Errors: `{ "ok": false, "error": "<code>", "message": "friendly text" }`
 |---|---|---|
 | 400 | `bad_request` | invalid JSON, unknown action, bad language, empty or too-long input |
 | 405 | `method_not_allowed` | not a POST |
+| 401 | `invalid_key` | OpenRouter rejected the student's own key |
 | 429 | `rate_limited` | OpenRouter free limit reached |
+| 429 | `too_many_requests` | shared-key limit per IP (8/min, 80/day) or overall (18/min); has `Retry-After` |
 | 500 | `no_key` | `OPENROUTER_API_KEY` is not set |
 | 502 | `bad_output` | model reply was not valid JSON after one retry |
 | 502 | `upstream` | OpenRouter error |

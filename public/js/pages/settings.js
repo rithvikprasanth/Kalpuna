@@ -2,7 +2,7 @@
 // storage used, and the About / societal impact card.
 import { getAll, putMany, clear, clearAll, STORE_NAMES, storageEstimate } from '../db.js';
 import { getSetting, setSetting, getTheme, setTheme, clearSettingsCache, LANGUAGE_OPTIONS, POMODORO_LIMITS } from '../settings.js';
-import { aiRequestsLeft, resetAiUsage, DAILY_LIMIT } from '../ai-client.js';
+import { aiRequestsLeft, resetAiUsage, DAILY_LIMIT, getUserKey, setUserKey } from '../ai-client.js';
 import { PLAN } from '../plan.js';
 import { icon } from '../icons.js';
 import { esc, toast, confirmModal, formatBytes, dateKey, setLoading, checkNumberField, $ } from '../ui.js';
@@ -43,6 +43,21 @@ export async function render(root) {
           ${switchRow('theme', 'Dark theme', 'Easier on the eyes at night.', getTheme() === 'dark')}
           ${switchRow('readableFont', 'Easy-to-read font', 'Atkinson Hyperlegible with wider spacing; helps many dyslexic and low-vision readers.', a11y.readableFont)}
           ${switchRow('largeText', 'Large text', 'Makes all text about 12% bigger.', a11y.largeText)}
+        </section>
+
+        <section class="card" aria-labelledby="s-key">
+          <div class="card-header"><h2 id="s-key">Use your own AI key</h2><span class="badge" id="s-key-state"></span></div>
+          <form class="stack" id="s-key-form" autocomplete="off">
+            <div class="field">
+              <label class="label" for="s-key-input">OpenRouter API key (optional)</label>
+              <input class="input" id="s-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-..." aria-describedby="s-key-hint">
+              <span class="hint" id="s-key-hint">The shared free AI has a small daily limit for everyone. A free key from openrouter.ai/keys gives you your own. It stays in this browser (never in backups) and is sent to our server only to make your request.</span>
+            </div>
+            <div class="row">
+              <button class="btn btn-primary btn-sm" type="submit">Save key</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="s-key-remove">Remove key</button>
+            </div>
+          </form>
         </section>
 
         <section class="card" aria-labelledby="s-ai">
@@ -151,6 +166,29 @@ export async function render(root) {
   };
   window.addEventListener('theme-changed', syncTheme);
 
+  // Own OpenRouter key (kept in localStorage only).
+  const keyState = () => {
+    const on = !!getUserKey();
+    $('#s-key-state', page).textContent = on ? 'Using your key' : 'Using shared AI';
+    $('#s-key-remove', page).disabled = !on;
+  };
+  keyState();
+  $('#s-key-form', page).addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = $('#s-key-input', page);
+    const value = input.value.trim();
+    if (!/^[!-~]{20,200}$/.test(value)) return toast('That does not look like an API key (one line, no spaces).', 'error');
+    setUserKey(value);
+    input.value = '';
+    keyState();
+    toast('Key saved in this browser.', 'success');
+  });
+  $('#s-key-remove', page).addEventListener('click', () => {
+    setUserKey('');
+    keyState();
+    toast('Key removed. LearnPath will use the shared AI again.', 'success');
+  });
+
   // AI usage: show today's count and let the student reset it.
   const showUsage = async () => {
     const left = await aiRequestsLeft();
@@ -216,6 +254,7 @@ export async function render(root) {
     await clearAll();
     try {
       localStorage.removeItem('lp-pomodoro');
+      localStorage.removeItem('lp-user-key');
     } catch {
       /* ignore */
     }
