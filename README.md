@@ -28,6 +28,7 @@ Most study apps want a subscription, an account and your data. LearnPath is buil
 - **Honest progress.** A page counts as read only after 5 seconds on it, so flipping through a PDF doesn't fake progress. Completion % is calculated from real reading, then rolled up from material to topic to week to overall.
 - **Regional languages.** Study Buddy answers in English, Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali or Marathi.
 - **Accessible.** Read aloud (browser text-to-speech), an easy-to-read font (Atkinson Hyperlegible), large text, full keyboard use, visible focus and WCAG AA contrast in light and dark themes.
+- **Works on any screen.** A full sidebar on laptops, an icon rail on tablets, and a top bar with an iOS-style tab bar on phones. Text, spacing and rings scale smoothly with the screen width.
 - **Low data use.** No framework, no CDN, no build step, and AI answers are cached so the same page is never sent twice.
 
 ## Screenshots

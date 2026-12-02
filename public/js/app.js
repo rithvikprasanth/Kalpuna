@@ -15,19 +15,22 @@ import * as materials from './pages/materials.js';
 import * as viewer from './pages/viewer.js';
 import * as settings from './pages/settings.js';
 
+// [route, full label, short label (phone tab bar), icon]
 const NAV = [
-  ['dashboard', 'Dashboard', 'dashboard'],
-  ['roadmap', 'Roadmap', 'map'],
-  ['pomodoro', 'Pomodoro', 'timer'],
-  ['blocks', 'Focus Blocks', 'calendar'],
-  ['materials', 'Study Material', 'book'],
-  ['settings', 'Settings', 'settings'],
+  ['dashboard', 'Dashboard', 'Home', 'dashboard'],
+  ['roadmap', 'Roadmap', 'Roadmap', 'map'],
+  ['pomodoro', 'Pomodoro', 'Timer', 'timer'],
+  ['blocks', 'Focus Blocks', 'Blocks', 'calendar'],
+  ['materials', 'Study Material', 'Study', 'book'],
+  ['settings', 'Settings', 'Settings', 'settings'],
 ];
 
 function renderNav() {
   $('#brand-mark').innerHTML = icon('logo');
+  // Both labels are rendered; CSS shows the short one on phones. aria-label keeps the full name for screen readers.
   $('#nav').innerHTML = NAV.map(
-    ([route, label, ic]) => `<a class="nav-link" href="#/${route}" data-route="${route}">${icon(ic)}<span>${label}</span></a>`
+    ([route, label, short, ic]) =>
+      `<a class="nav-link" href="#/${route}" data-route="${route}" aria-label="${label}">${icon(ic)}<span class="nav-full">${label}</span><span class="nav-short" aria-hidden="true">${short}</span></a>`
   ).join('');
 }
 
