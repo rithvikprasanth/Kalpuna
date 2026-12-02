@@ -10,7 +10,10 @@ export function parseHash(hash = location.hash) {
   const raw = hash.replace(/^#\/?/, '');
   const [pathPart, queryPart = ''] = raw.split('?');
   const [name = '', param = ''] = pathPart.split('/');
-  return { name: name || 'dashboard', param: decodeURIComponent(param), query: new URLSearchParams(queryPart) };
+  // A broken % in the URL (like #/viewer/%E0%A4%A) makes decodeURIComponent throw: keep the raw text then.
+  let decoded = param;
+  try { decoded = decodeURIComponent(param); } catch { /* use the raw text */ }
+  return { name: name || 'dashboard', param: decoded, query: new URLSearchParams(queryPart) };
 }
 
 async function render() {

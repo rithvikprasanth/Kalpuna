@@ -44,7 +44,12 @@ function save() {
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    return s && s.phase ? s : null;
+    // Only accept a well-formed saved state; anything else (edited, corrupt, old) starts fresh.
+    const num = (v) => typeof v === 'number' && Number.isFinite(v);
+    const ok = s && PHASE_LABEL[s.phase] && ['idle', 'running', 'paused'].includes(s.status)
+      && num(s.remainingMs) && s.remainingMs >= 0 && num(s.lengthMs) && s.lengthMs > 0
+      && (s.status !== 'running' || num(s.endsAt));
+    return ok ? s : null;
   } catch {
     return null;
   }

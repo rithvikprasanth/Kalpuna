@@ -18,6 +18,7 @@ const SCHEMA = {
 };
 
 export const STORE_NAMES = Object.keys(SCHEMA);
+export const KEY_PATHS = Object.fromEntries(Object.entries(SCHEMA).map(([name, s]) => [name, s.keyPath]));
 
 let dbPromise = null;
 

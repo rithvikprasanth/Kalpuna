@@ -1,6 +1,6 @@
 // Settings: Pomodoro durations, theme, AI language, accessibility, data export/import/reset,
 // storage used, and the About / societal impact card.
-import { getAll, putMany, clear, clearAll, STORE_NAMES, storageEstimate } from '../db.js';
+import { getAll, putMany, clear, clearAll, STORE_NAMES, KEY_PATHS, storageEstimate } from '../db.js';
 import { getSetting, setSetting, getTheme, setTheme, clearSettingsCache, LANGUAGE_OPTIONS, POMODORO_LIMITS } from '../settings.js';
 import { aiRequestsLeft, resetAiUsage, DAILY_LIMIT, getUserKey, setUserKey } from '../ai-client.js';
 import { PLAN } from '../plan.js';
@@ -228,6 +228,13 @@ export async function render(root) {
       if (data?.app !== 'learnpath' || typeof data.stores !== 'object') throw new Error('bad');
     } catch {
       toast('This is not a LearnPath backup file.', 'error');
+      return;
+    }
+    // Check the WHOLE file before touching any data, so a damaged backup can never wipe what is there now.
+    const isRecord = (name, r) => r && typeof r === 'object' && !Array.isArray(r) && r[KEY_PATHS[name]] !== undefined && r[KEY_PATHS[name]] !== null && r[KEY_PATHS[name]] !== '';
+    const bad = EXPORT_STORES.find((name) => name in data.stores && (!Array.isArray(data.stores[name]) || !data.stores[name].every((r) => isRecord(name, r))));
+    if (bad) {
+      toast(`This backup is damaged (problem in "${bad}"). Nothing was changed.`, 'error');
       return;
     }
     const ok = await confirmModal({ title: 'Import this backup?', message: `Your current roadmaps, progress, sessions, blocks and quizzes will be replaced by the backup from ${String(data.exportedAt || 'an earlier date').slice(0, 10)}. PDFs already in this browser stay.`, confirmLabel: 'Import' });
