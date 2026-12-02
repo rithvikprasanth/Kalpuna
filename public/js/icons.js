@@ -1,7 +1,8 @@
 // Inline SVG icons (simple 24x24 line icons, no icon font, no emoji).
 // Usage: icon('play') returns an <svg> string.
 const PATHS = {
-  logo: '<path d="M4 19l5-5 4 4 7-9"/><circle cx="20" cy="9" r="1.5" fill="currentColor"/><circle cx="4" cy="19" r="1.5" fill="currentColor"/>',
+  // Logo: a bold rising path from a start point to a goal dot (stays readable down to 16px).
+  logo: '<path d="M5 19c3.5 0 3.5-6 7-6s3.5-6 7-6" stroke-width="3.2"/><circle cx="19" cy="7" r="3" fill="currentColor" stroke="none"/><circle cx="5" cy="19" r="2"/>',
   dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
   map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
   timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',

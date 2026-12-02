@@ -616,3 +616,240 @@ svg { flex-shrink: 0; }
     transition-duration: 0.01ms !important; scroll-behavior: auto !important;
   }
 }
+
+/* =====================================================================
+   9. Apple-style layer: liquid glass + SF-like type, capsules, springy motion
+   (experimental, on the liquid-glass branch). It only overrides surfaces, radii,
+   colour and motion; layout and markup are unchanged.
+   To turn it off: delete this whole section.
+   ===================================================================== */
+
+/* ---- 9a. Tokens ---- */
+:root {
+  /* Type: SF on Apple devices, Inter elsewhere */
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  /* Apple blue (the darker "link" blue passes AA with white text) */
+  --accent: #005bb5;
+  --accent-hover: #004a96;
+  --accent-soft: rgba(0, 91, 181, 0.12);
+  --success: #136a29;
+  --warning: #8f4705;
+  --focus-ring: #0a84ff;
+  /* Continuous-corner feel: bigger, rounder radii */
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 24px;
+  /* iOS "sheet" curve: quick start, soft landing */
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --normal: 280ms;
+
+  /* Glass */
+  --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.48));
+  --glass-bg-strong: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.72));
+  --glass-border: rgba(255, 255, 255, 0.9);
+  --glass-edge: rgba(60, 70, 120, 0.16);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(90, 100, 170, 0.1);
+  --glass-shadow: 0 12px 36px rgba(40, 50, 110, 0.12), 0 1px 2px rgba(40, 50, 110, 0.07);
+  --glass-filter: blur(24px) saturate(180%);
+  --glass-input: rgba(255, 255, 255, 0.72);
+  --glass-hover: rgba(255, 255, 255, 0.6);
+  --glow: color-mix(in srgb, var(--accent) 34%, transparent);
+  --badge-base: rgba(255, 255, 255, 0.72);
+}
+:root[data-theme='dark'] {
+  --accent: #5ea9ff;
+  --accent-hover: #86bfff;
+  --accent-soft: rgba(94, 169, 255, 0.18);
+  --on-accent: #06101f;
+  --success: #30d158;
+  --warning: #ffb340;
+  --focus-ring: #86bfff;
+  --bg: #0b0c0f;
+  --surface: #1c1d22;
+  --surface-2: #26272d;
+  --glass-bg: linear-gradient(145deg, rgba(60, 62, 70, 0.5), rgba(30, 31, 36, 0.6));
+  --glass-bg-strong: linear-gradient(145deg, rgba(48, 50, 56, 0.94), rgba(30, 31, 36, 0.94));
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-edge: rgba(0, 0, 0, 0.5);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+  --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --glass-input: rgba(14, 15, 18, 0.6);
+  --glass-hover: rgba(255, 255, 255, 0.09);
+  --text-muted: #a9adb8;
+  --badge-base: rgba(16, 17, 20, 0.55);
+}
+
+/* ---- 9b. Colour behind the glass (fixed, never scrolls) ---- */
+body { background: var(--bg); letter-spacing: -0.011em; }
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(48vw 48vw at 6% 4%, rgba(120, 160, 255, 0.58), transparent 66%),
+    radial-gradient(42vw 42vw at 98% 10%, rgba(90, 210, 250, 0.42), transparent 66%),
+    radial-gradient(46vw 46vw at 84% 100%, rgba(255, 140, 190, 0.38), transparent 66%),
+    radial-gradient(40vw 40vw at 16% 96%, rgba(190, 150, 255, 0.42), transparent 66%),
+    radial-gradient(34vw 28vw at 48% 38%, rgba(150, 170, 255, 0.3), transparent 70%),
+    radial-gradient(30vw 26vw at 72% 64%, rgba(255, 170, 210, 0.26), transparent 70%),
+    radial-gradient(28vw 24vw at 30% 62%, rgba(120, 220, 245, 0.26), transparent 70%);
+}
+:root[data-theme='dark'] body::before {
+  background:
+    radial-gradient(60vw 50vw at 10% 0%, rgba(90, 120, 170, 0.16), transparent 70%),
+    radial-gradient(50vw 45vw at 95% 100%, rgba(120, 125, 140, 0.12), transparent 70%),
+    linear-gradient(180deg, #111216, #0b0c0f);
+}
+
+/* ---- 9c. Type: large titles, tight tracking ---- */
+h1 { font-size: 2.125rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.12; }
+h2 { letter-spacing: -0.02em; }
+.card-header h2, .card-header h3 { font-weight: 600; letter-spacing: -0.015em; }
+.page-header { margin-bottom: var(--space-6); }
+.page-header p { font-size: var(--text-base); }
+.stat-value { font-weight: 600; letter-spacing: -0.035em; }
+.ring-value { letter-spacing: -0.04em; }
+.pomo-ring .ring-value { font-weight: 300; letter-spacing: -0.05em; }
+.label { letter-spacing: -0.005em; }
+
+/* ---- 9d. Glass surfaces ---- */
+.sidebar, .card, .modal, .toast, .path-item, .empty, .week-card, .block-row, .quiz-card, .viewer-toolbar, .viewer-side {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-hi), var(--glass-shadow);
+}
+.sidebar { border-right-color: var(--glass-border); }
+.viewer-toolbar { border-bottom-color: var(--glass-border); }
+.viewer-side { border-left-color: var(--glass-border); }
+.modal, .toast { background: var(--glass-bg-strong); -webkit-backdrop-filter: blur(36px) saturate(190%); backdrop-filter: blur(36px) saturate(190%); }
+.modal { border-radius: 28px; }
+.modal-backdrop { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.viewer-main { background: transparent; }
+.empty { border-style: solid; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
+
+/* Cards lift and catch more light on hover */
+.card-interactive, .path-item { transition: transform var(--normal) var(--ease), box-shadow var(--normal) var(--ease), background var(--fast) var(--ease); }
+.card-interactive:hover, .path-item:hover { transform: translateY(-2px); border-color: var(--glass-border); box-shadow: var(--glass-hi), 0 18px 44px rgba(40, 50, 110, 0.2); }
+.path-item[aria-current='true'] { background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 22%, rgba(255, 255, 255, 0.5)), color-mix(in srgb, var(--accent) 9%, rgba(255, 255, 255, 0.3))); border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+
+/* ---- 9e. Navigation: source-list style, active item is a glass capsule ---- */
+.nav-link { border-radius: var(--radius); }
+.nav-link:hover { background: var(--glass-hover); }
+.nav-link[aria-current='page'] {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 15%, rgba(255, 255, 255, 0.55)), color-mix(in srgb, var(--accent) 7%, rgba(255, 255, 255, 0.3)));
+  box-shadow: var(--glass-hi), 0 2px 12px var(--glow); color: var(--accent);
+}
+.mini-timer { background: var(--glass-bg); box-shadow: var(--glass-hi); border: 1px solid var(--glass-border); border-radius: var(--radius); }
+.brand-mark { border-radius: 12px; background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 70%, #fff), var(--accent)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 18px var(--glow); }
+
+/* ---- 9f. Buttons: capsules with a glossy edge ---- */
+.btn { border-radius: var(--radius-full); letter-spacing: -0.005em; }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn-primary {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 55%), var(--accent);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(0, 0, 0, 0.14), 0 8px 22px var(--glow);
+}
+.btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 55%), var(--accent-hover); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.14), 0 10px 26px var(--glow); }
+.btn-secondary { background: var(--glass-bg); border-color: var(--glass-border); box-shadow: var(--glass-hi), var(--shadow-sm); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.btn-secondary:hover:not(:disabled) { background: var(--glass-bg-strong); }
+.btn-ghost:hover:not(:disabled) { background: var(--glass-hover); }
+.btn-danger { background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 55%), var(--danger); color: #fff; }
+.btn-danger:hover:not(:disabled) { color: #fff; }
+
+/* ---- 9g. Form controls ---- */
+.input, .select, .textarea {
+  background: var(--glass-input); border-color: var(--glass-edge); border-radius: var(--radius);
+  box-shadow: inset 0 1px 2px rgba(40, 50, 110, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+:root[data-theme='dark'] .input, :root[data-theme='dark'] .select, :root[data-theme='dark'] .textarea { box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.05); }
+.input:focus-visible, .select:focus-visible, .textarea:focus-visible { box-shadow: 0 0 0 4px var(--accent-soft), 0 0 20px var(--glow); }
+/* iOS switch: bigger, green when on */
+.switch-track { width: 50px; height: 30px; background: color-mix(in srgb, var(--text) 20%, transparent); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2); }
+.switch-track::after { top: 2px; left: 2px; width: 26px; height: 26px; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); transition: transform var(--normal) var(--ease); }
+.switch input:checked + .switch-track { background: var(--success); }
+.switch input:checked + .switch-track::after { transform: translateX(20px); }
+
+/* ---- 9h. Tabs (segmented control), progress, rings ---- */
+.tabs { background: var(--glass-input); border: 1px solid var(--glass-border); border-radius: var(--radius-full); box-shadow: inset 0 1px 2px rgba(40, 50, 110, 0.12); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.tab { border-radius: var(--radius-full); }
+.tab[aria-selected='true'] { background: var(--glass-bg-strong); box-shadow: var(--glass-hi), 0 2px 8px rgba(40, 50, 110, 0.18); }
+.progress-track { background: color-mix(in srgb, var(--text) 9%, transparent); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12); }
+.progress-fill { background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 60%), var(--accent); box-shadow: 0 0 12px var(--glow); }
+.progress-fill.is-done { background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 60%), var(--success); box-shadow: 0 0 12px color-mix(in srgb, var(--success) 40%, transparent); }
+.ring-track { stroke: color-mix(in srgb, var(--text) 10%, transparent); }
+.ring-fill { filter: drop-shadow(0 0 6px var(--glow)); }
+
+/* ---- 9i. Smaller pieces ---- */
+.badge { background: var(--badge-base); box-shadow: inset 0 0 0 1px var(--glass-border); }
+.badge-accent { background: color-mix(in srgb, var(--accent) 14%, var(--badge-base)); }
+.badge-success { background: color-mix(in srgb, var(--success) 13%, var(--badge-base)); }
+.badge-warning { background: color-mix(in srgb, var(--warning) 14%, var(--badge-base)); }
+.badge-danger { background: color-mix(in srgb, var(--danger) 13%, var(--badge-base)); }
+.day-col { background: color-mix(in srgb, var(--surface) 35%, transparent); box-shadow: inset 0 0 0 1px var(--glass-border); }
+.block { background: var(--glass-bg-strong); box-shadow: var(--glass-hi), var(--shadow-sm); border-radius: 10px; }
+.week-node { background: var(--glass-bg-strong); box-shadow: var(--glass-hi), var(--shadow-sm); border-color: var(--glass-edge); }
+.week-node.is-done { background: var(--success); color: #fff; }
+.page-cell { background: color-mix(in srgb, var(--surface) 55%, transparent); border-color: var(--glass-border); }
+.page-cell.is-done { color: #fff; }
+.quiz-option { background: var(--glass-input); border-radius: var(--radius); }
+.kbd { background: var(--glass-input); }
+.alert { box-shadow: inset 0 0 0 1px var(--glass-border); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.dropzone { background: color-mix(in srgb, var(--surface) 30%, transparent); border-color: var(--glass-edge); }
+.viewer-canvas-wrap canvas { box-shadow: 0 18px 44px rgba(40, 50, 110, 0.25), 0 2px 6px rgba(40, 50, 110, 0.15); }
+
+/* Thin, quiet scrollbars */
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text) 25%, transparent) transparent; }
+
+/* ---- 9j. Fallbacks ---- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sidebar, .card, .modal, .toast, .path-item, .empty, .week-card, .block-row, .quiz-card, .viewer-toolbar, .viewer-side { background: var(--surface); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body::before { display: none; }
+  .sidebar, .card, .modal, .toast, .path-item, .empty, .week-card, .block-row, .quiz-card, .viewer-toolbar, .viewer-side,
+  .btn-secondary, .input, .select, .textarea, .tabs, .alert, .modal-backdrop {
+    background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-interactive:hover, .path-item:hover { transform: none; }
+  .btn:active:not(:disabled) { transform: none; }
+}
+/* Dark mode: keep the active nav label readable on its blue glass pill */
+:root[data-theme='dark'] .nav-link[aria-current='page'] { color: var(--text); }
+:root[data-theme='dark'] .nav-link[aria-current='page'] svg { color: var(--accent); }
+
+/* ---- 9k. Contrast fixes found by the automated audit ---- */
+/* Dark mode: active items are a tinted glass, not a bright one, so light text stays readable */
+:root[data-theme='dark'] .nav-link[aria-current='page'],
+:root[data-theme='dark'] .path-item[aria-current='true'] {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.06));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+:root[data-theme='dark'] .path-item[aria-current='true'] .badge { color: var(--text); }
+/* Dark mode: bright fills (green, red) carry dark text */
+:root[data-theme='dark'] .btn-danger, :root[data-theme='dark'] .btn-danger:hover:not(:disabled) { color: #2a0808; }
+:root[data-theme='dark'] .page-cell.is-done, :root[data-theme='dark'] .week-node.is-done { color: #04210d; }
+:root[data-theme='dark'] .page-cell.is-visited { color: #d6e8ff; }
+/* Light mode: muted text on the selected (tinted) roadmap card */
+.path-item[aria-current='true'] .muted { color: #3f4757; }
+:root[data-theme='dark'] .path-item[aria-current='true'] .muted { color: var(--text-muted); }
+/* Week nodes sit on the trail line: keep them solid so the line doesn't show through */
+.week-node { background: var(--glass-bg-strong), var(--surface); }
+/* Dark mode stays neutral: no coloured glow on the brand mark or the active nav item */
+:root[data-theme='dark'] .brand-mark { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 12px rgba(0, 0, 0, 0.5); }
+:root[data-theme='dark'] { --glow: rgba(0, 0, 0, 0.35); }
+/* Logo tile: an app-icon style squircle with a glossy blue gradient */
+.brand-mark {
+  position: relative; overflow: hidden; width: 38px; height: 38px; border-radius: 11px; color: #fff;
+  background: linear-gradient(180deg, #4aa3ff 0%, #0a6fe0 52%, #0050a8 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.2), 0 6px 16px rgba(0, 80, 168, 0.32);
+}
+.brand-mark::after { /* soft highlight across the top, like light on glass */
+  content: ''; position: absolute; inset: 0 0 50% 0; border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0)); pointer-events: none;
+}
+.brand-mark svg { width: 24px; height: 24px; position: relative; z-index: 1; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)); }
+:root[data-theme='dark'] .brand-mark { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 12px rgba(0, 0, 0, 0.5); }
