@@ -26,7 +26,10 @@ if (existsSync(envFile)) {
 
 // Same security headers as vercel.json, so a CSP problem shows up locally too.
 let securityHeaders = [];
-try { securityHeaders = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8')).headers?.[0]?.headers || []; } catch { /* none */ }
+try {
+  const rules = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8')).headers || [];
+  securityHeaders = rules.find((r) => r.source === '/(.*)')?.headers || [];
+} catch { /* none */ }
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -34,6 +37,7 @@ const MIME = {
   '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.ico': 'image/x-icon',

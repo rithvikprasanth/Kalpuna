@@ -150,6 +150,16 @@ async function main() {
   });
 
   startRouter($('#main'), { dashboard, roadmap, pomodoro, blocks, materials, viewer, settings }, highlightNav);
+  registerServiceWorker();
+}
+
+// Lets the app be installed ("Add to home screen") and open without internet (see sw.js).
+// Registered after the page has loaded so it never slows down the first paint.
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  const register = () => navigator.serviceWorker.register('/sw.js').catch((err) => console.warn('Offline support is off:', err.message));
+  if (document.readyState === 'complete') register();
+  else window.addEventListener('load', register, { once: true });
 }
 
 main();
