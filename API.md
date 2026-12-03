@@ -25,8 +25,10 @@ Progress roll-up: material % = completed pages / total pages. Topic % = 100 if c
 Request (JSON):
 
 ```json
-{ "action": "roadmap | explain | quiz", "language": "en", "input": "string, max 4000 chars" }
+{ "action": "roadmap | explain | quiz | speak", "language": "en", "input": "string, max 4000 chars" }
 ```
+
+`speak` (Read aloud audio) is different: it is only used when the device has no voice for the language. `input` is the Study Buddy summary (max 2000 chars). No AI or OpenRouter key is involved: the server fetches speech from Google Translate's free speech service and the success reply is `audio/mpeg` (MP3), not JSON. It has its own limit (10/min, 150/day per IP). Errors are JSON as below, plus `502 speech_failed`.
 
 Optional header `X-User-Api-Key: <student's own OpenRouter key>` (20-200 printable characters, no spaces). If present it is used instead of the server key and the shared rate limits are skipped. It is never stored or logged.
 

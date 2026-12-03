@@ -132,6 +132,9 @@ img, svg, canvas { display: block; max-width: 100%; }
 svg { flex-shrink: 0; }
 :focus { outline: none; }
 :focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
+/* The router moves focus to the page heading (and the skip link to <main>) so screen readers
+   announce the new page. They are not controls, so they get no visible ring. */
+[tabindex='-1']:focus, [tabindex='-1']:focus-visible { outline: none; }
 ::selection { background: var(--accent-soft); }
 .muted { color: var(--text-muted); }
 .small { font-size: var(--text-sm); }

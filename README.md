@@ -24,9 +24,9 @@ Turn a goal into a week-by-week roadmap, then study it with focus timers, your o
 Most study apps want a subscription, an account and your data. LearnPath is built for students who can't afford paid coaching, especially first-generation learners and students in smaller towns.
 
 - **Free, no sign-up.** Open the link and start. Hosting (Vercel Hobby) and AI (OpenRouter free models) cost nothing.
-- **Private by design.** There are no accounts and no student database. Roadmaps, PDFs and progress live only in the browser (IndexedDB). Only the text of **one page** is sent to the AI, and only when the student clicks an AI button.
+- **Private by design.** There are no accounts and no student database. Roadmaps, PDFs and progress live only in the browser (IndexedDB). Only the text of **one page** is sent to the AI, and only when the student clicks an AI button. Read aloud uses the device's own voice; only if the device has none for the chosen language is the short summary sent for speech (see below).
 - **Honest progress.** A page counts as read only after 5 seconds on it, so flipping through a PDF doesn't fake progress. Completion % is calculated from real reading, then rolled up from material to topic to week to overall.
-- **Regional languages.** Study Buddy answers in English, Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali or Marathi.
+- **Regional languages.** Study Buddy answers, and reads aloud, in English, Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali or Marathi.
 - **Accessible.** Read aloud (browser text-to-speech), an easy-to-read font (Atkinson Hyperlegible), large text, full keyboard use, visible focus and WCAG AA contrast in light and dark themes.
 - **Works on any screen.** A full sidebar on laptops, an icon rail on tablets, and a top bar with an iOS-style tab bar on phones. Text, spacing and rings scale smoothly with the screen width.
 - **Low data use.** No framework, no CDN, no build step, and AI answers are cached so the same page is never sent twice.
@@ -56,7 +56,7 @@ Most study apps want a subscription, an account and your data. LearnPath is buil
 | **Pomodoro** | Student-set lengths (focus 1-120, breaks 1-60, long break after 2-8 sessions) with presets. Time is computed from timestamps, so it never drifts and survives tab sleep and refresh. Start, pause, resume, skip, reset, auto-start, sound and notification. Each focus session is logged to a topic. |
 | **Focus blocks** | Plan blocks by date, time, duration and topic in day or week view, with planned / done / missed status. **Start** launches the Pomodoro for that topic. Weekly focus-hours chart. |
 | **Study viewer** | Upload a PDF (max 20 MB, stored in the browser) to a topic or as general reading. PDF.js viewer with page navigation, zoom, keyboard shortcuts, resume at the last page, and a page-completion map. |
-| **AI Study Buddy** | **Explain simply** (about 5 bullets), **Quiz me** (3 multiple-choice cards, score saved per topic) and **Read aloud**. Scanned pages with no text are detected and never sent. |
+| **AI Study Buddy** | **Explain simply** (about 5 bullets), **Quiz me** (3 multiple-choice cards, score saved per topic) and **Read aloud** in all 8 languages. Scanned pages with no text are detected and never sent. |
 | **Dashboard** | Overall % ring, focus today and this week, streak, per-week progress, quiz average, pages read, AI requests left and upcoming blocks. |
 | **Settings** | Pomodoro lengths, theme, AI language, easy-to-read font, large text, your own AI key, JSON export and import, reset, storage used and an About card. |
 
@@ -90,13 +90,14 @@ The server then **verifies** every answer. It extracts the JSON, validates each 
 
 ### Safety and free-tier protection
 
-- The function is **not** a general proxy: it accepts only the 3 actions and 8 languages and caps input at 4,000 characters.
+- The function is **not** a general proxy: it accepts only the 3 AI actions plus `speak`, and 8 languages, and caps input at 4,000 characters.
 - The OpenRouter key lives only in a server environment variable, never in the browser or the repo.
 - **Server-side rate limits** on the shared key: per IP 8 requests/minute and 80/day, and 18/minute overall (OpenRouter's free tier allows 20/minute). They're held in memory, so they are best-effort, but they stop a script from draining the quota in minutes.
 - **Bring your own key:** Settings → *Use your own AI key*. It stays in that browser's `localStorage` (never in backups), is sent in an `X-User-Api-Key` header for the request, is never stored or logged, and skips the shared limits.
 - Each browser is limited to 50 AI requests per day (shown in the UI), and every answer is cached.
 - Up to 3 free fallback models (`OPENROUTER_MODELS`) are tried in order. "Thinking" is turned off, which makes answers about twice as fast and stops long plans being cut off.
 - **Security headers** in `vercel.json`: a strict Content-Security-Policy (no inline scripts, same-origin only, no framing), `nosniff`, no referrer and a locked-down Permissions-Policy.
+- **Read aloud** first uses a voice installed on the device (nothing is sent). Many devices, such as Chrome on Windows, only have English and Hindi voices, so for the other languages the browser asks `/api/ai` (`action: "speak"`) for MP3 audio. The function gets it from Google Translate's free speech service (the one the open-source gTTS library uses). It needs no key but is unofficial, so it could change; it has its own per-IP limit and never touches the AI quota.
 - Importing a backup validates the whole file before anything is replaced, so a damaged file can't wipe your data.
 
 ## Getting started

@@ -3,7 +3,8 @@
 import { get, put, getAllByIndex, uid } from '../db.js';
 import { openPdf, pageText, closePdf } from '../pdf-loader.js';
 import { askAI, aiRequestsLeft, DAILY_LIMIT, hasOwnKey } from '../ai-client.js';
-import { getSetting, LANGUAGE_OPTIONS, SPEECH_LANG } from '../settings.js';
+import { getSetting, LANGUAGE_OPTIONS } from '../settings.js';
+import { readAloud, stopReading } from '../speech.js';
 import { icon } from '../icons.js';
 import { esc, toast, progressBar, emptyState, alertBox, setLoading, clampPct, $, $$ } from '../ui.js';
 
@@ -308,34 +309,30 @@ export async function render(root, { param, query }) {
     });
   }
 
-  // ---------- Read aloud (browser text-to-speech) ----------
-  function speak() {
-    if (!('speechSynthesis' in window)) {
-      toast('Read aloud is not supported in this browser.', 'warning');
-      return;
-    }
+  // ---------- Read aloud (device voice, or server audio when the device has none) ----------
+  async function speak() {
     if (speaking) {
       stopSpeaking();
       return;
     }
     if (!explainBullets) return;
-    const utter = new SpeechSynthesisUtterance(explainBullets.join('. '));
-    utter.lang = SPEECH_LANG[language] || 'en-IN';
-    const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(utter.lang.slice(0, 2)));
-    if (voice) utter.voice = voice;
-    else if (language !== 'en') toast('No voice for this language is installed, so your browser may use a default voice.', 'info');
-    utter.onend = () => {
+    speaking = true;
+    updateSpeakButton();
+    try {
+      const source = await readAloud(explainBullets, language, () => {
+        speaking = false;
+        updateSpeakButton();
+      });
+      if (source === 'server') toast(`Your device has no ${languageName} voice, so this audio comes from a free online speech service.`, 'info');
+    } catch (err) {
       speaking = false;
       updateSpeakButton();
-    };
-    speaking = true;
-    speechSynthesis.cancel();
-    speechSynthesis.speak(utter);
-    updateSpeakButton();
+      toast(err.message, 'warning');
+    }
   }
 
   function stopSpeaking() {
-    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    stopReading();
     speaking = false;
     updateSpeakButton();
   }

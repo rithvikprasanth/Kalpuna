@@ -64,7 +64,7 @@ export async function render(root) {
           <div class="field">
             <label class="label" for="s-language">Study Buddy explanations and quizzes in</label>
             <select class="select" id="s-language">${LANGUAGE_OPTIONS.map(([v, l]) => `<option value="${v}" ${v === language ? 'selected' : ''}>${l}</option>`).join('')}</select>
-            <span class="hint">English is the most reliable on free AI models. "Read aloud" uses your device's voices for the chosen language.</span>
+            <span class="hint">English is the most reliable on free AI models. "Read aloud" uses your device's voice for the chosen language, or a free online speech service if your device has none.</span>
           </div>
                   <div class="setting-row">
             <div><p class="small strong">AI requests today</p><p class="xs muted" id="s-ai-used"></p></div>
@@ -96,7 +96,7 @@ export async function render(root) {
             <p class="small">LearnPath is built for students who can't afford paid coaching or study apps, especially first-generation learners and students in smaller towns.</p>
             <ul class="impact-list">
               <li>${icon('heart')}<span><strong>Free and open source.</strong> No subscription, no ads, no payment and no sign-up. The code is MIT-licensed on GitHub, so anyone can read it, run it or improve it.</span></li>
-              <li>${icon('lock')}<span><strong>Private by design.</strong> No accounts and no database of students. PDFs and progress stay in your browser. Only the text of one page is sent to the AI, and only when you click an AI button.</span></li>
+              <li>${icon('lock')}<span><strong>Private by design.</strong> No accounts and no database of students. PDFs and progress stay in your browser. Only the text of one page is sent to the AI, and only when you click an AI button. Read aloud sends the short summary for speech only if your device has no voice for your language.</span></li>
               <li>${icon('globe')}<span><strong>Regional languages.</strong> English, Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali and Marathi.</span></li>
               <li>${icon('eye')}<span><strong>Accessible.</strong> Read aloud, an easy-to-read font, large text, full keyboard use and high-contrast colors.</span></li>
               <li>${icon('wifi')}<span><strong>Low data use.</strong> Light pages, no heavy frameworks, and AI answers are saved so a page is never sent twice.</span></li>

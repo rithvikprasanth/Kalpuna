@@ -79,5 +79,13 @@ check('Hindi prompt asks for Hindi in the system rule and next to the page text'
 const en = buildMessages('quiz', 'en', 'Some page text');
 check('English prompt has no extra language reminder', en.at(-1).content === 'Page text:\nSome page text', en.at(-1).content);
 
+// Read aloud ("speak"): long text is rejected before any network call, and text is split
+// into pieces the free speech service accepts (max 180 characters each).
+r = await call('POST', { action: 'speak', language: 'ta', input: 'அ'.repeat(2001) }, noKey);
+check('speak text over 2000 chars is rejected (400)', r.status === 400 && /too long/.test(r.json.message), r);
+const { splitForSpeech } = await import('../api/ai.js');
+const parts = splitForSpeech('முதல் வாக்கியம். ' + 'சொல் '.repeat(80) + '\nகடைசி வரி.');
+check('speech text is split into pieces of at most 180 characters', parts.length > 2 && parts.every((p) => p.length <= 180) && parts.join(' ').includes('கடைசி வரி.'), parts.map((p) => p.length));
+
 console.log(failed ? `\n${failed} check(s) failed` : '\nAll smoke checks passed');
 process.exit(failed ? 1 : 0);

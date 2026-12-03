@@ -1,43 +1,49 @@
 // POST /api/ai: the ONLY server code in LearnPath (a Vercel serverless function).
 // The browser sends { action, language, input }. We add the secret OpenRouter key here,
 // call a free model, check the answer has the right shape, and send back clean JSON.
-// This is NOT a general proxy: only "roadmap", "explain" and "quiz" are allowed.
+// This is NOT a general proxy: only "roadmap", "explain", "quiz" and "speak" are allowed.
+// "speak" turns a short Study Buddy summary into MP3 audio, for devices that have no
+// text-to-speech voice for the chosen language (see speak() below).
 import { buildMessages, LANGUAGES, RETRY_REMINDER } from './prompts.js';
 
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const ACTIONS = ['roadmap', 'explain', 'quiz'];
+const ACTIONS = ['roadmap', 'explain', 'quiz', 'speak'];
 const MAX_INPUT = 4000;
-// Server-side limits for the SHARED key (best effort: serverless instances keep this in memory,
-// so a cold start resets it; it still stops a script from draining the free quota in minutes).
-const LIMITS = { perIpPerMinute: 8, perIpPerDay: 80, allPerMinute: 18 }; // OpenRouter free: 20 requests/min
-const hits = new Map(); // ip -> timestamps of the last 24 hours
-let allHits = [];
+const MAX_SPEAK_INPUT = 2000; // a 5-bullet summary is well under this
 const TIME_BUDGET_MS = 55000; // the function may run 60 s (vercel.json); stop the AI call at 55 s
 
-// ---------- rate limit (shared key only) ----------
+// Server-side limits (best effort: serverless instances keep this in memory, so a cold
+// start resets it; it still stops a script from draining the free quota in minutes).
+// AI answers use the SHARED OpenRouter key (free tier: 20 requests/min). Speech has its own limit.
+function makeLimiter({ perIpPerMinute, perIpPerDay, allPerMinute }) {
+  const hits = new Map(); // ip -> timestamps of the last 24 hours
+  let allHits = [];
+  // Returns 0 if the request may go ahead, or the number of seconds to wait.
+  return function check(ip, now = Date.now()) {
+    const minuteAgo = now - 60 * 1000;
+    const dayAgo = now - 24 * 60 * 60 * 1000;
+    allHits = allHits.filter((t) => t > minuteAgo);
+    if (allHits.length >= allPerMinute) return 30;
+    const dayList = (hits.get(ip) || []).filter((t) => t > dayAgo);
+    const minuteList = dayList.filter((t) => t > minuteAgo);
+    if (minuteList.length >= perIpPerMinute) return 30;
+    if (dayList.length >= perIpPerDay) return 3600;
+    dayList.push(now);
+    allHits.push(now);
+    hits.set(ip, dayList);
+    if (hits.size > 5000) { // keep memory small: drop the oldest visitors
+      for (const key of hits.keys()) { hits.delete(key); if (hits.size <= 4000) break; }
+    }
+    return 0;
+  };
+}
+export const checkRateLimit = makeLimiter({ perIpPerMinute: 8, perIpPerDay: 80, allPerMinute: 18 });
+const checkSpeakLimit = makeLimiter({ perIpPerMinute: 10, perIpPerDay: 150, allPerMinute: 60 });
+
 function clientIp(req) {
   const h = req.headers || {};
   const first = (v) => (typeof v === 'string' ? v.split(',')[0].trim() : '');
   return first(h['x-real-ip']) || first(h['x-forwarded-for']) || req.socket?.remoteAddress || 'unknown';
-}
-
-// Returns 0 if the request may go ahead, or the number of seconds to wait.
-export function checkRateLimit(ip, now = Date.now()) {
-  const minuteAgo = now - 60 * 1000;
-  const dayAgo = now - 24 * 60 * 60 * 1000;
-  allHits = allHits.filter((t) => t > minuteAgo);
-  if (allHits.length >= LIMITS.allPerMinute) return 30;
-  const dayList = (hits.get(ip) || []).filter((t) => t > dayAgo);
-  const minuteList = dayList.filter((t) => t > minuteAgo);
-  if (minuteList.length >= LIMITS.perIpPerMinute) return 30;
-  if (dayList.length >= LIMITS.perIpPerDay) return 3600;
-  dayList.push(now);
-  allHits.push(now);
-  hits.set(ip, dayList);
-  if (hits.size > 5000) { // keep memory small: drop the oldest visitors
-    for (const key of hits.keys()) { hits.delete(key); if (hits.size <= 4000) break; }
-  }
-  return 0;
 }
 
 // A student's own OpenRouter key (sent in a header, used for this one request, never stored or logged).
@@ -211,6 +217,68 @@ async function callOpenRouter(messages, models, timeoutMs, apiKey) {
   }
 }
 
+// ---------- speech (Read aloud fallback) ----------
+// Many devices have no text-to-speech voice for Tamil, Telugu, Kannada, Malayalam, Bengali or
+// Marathi (Chrome on Windows only has English and Hindi). For those, the browser asks us for audio.
+// We use Google Translate's free speech service (the same one the open-source gTTS library uses).
+// It has no key and no official API, so it may change; the app then falls back to device voices.
+// It accepts about 200 characters per request, so we split the text and join the MP3 parts.
+const TTS_URL = 'https://translate.google.com/translate_tts';
+const TTS_CHUNK = 180;
+
+// Split text into pieces of at most TTS_CHUNK characters, at sentence ends or spaces where possible.
+export function splitForSpeech(text) {
+  const sentences = text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?।॥;:])\s+/);
+  const pieces = [];
+  let current = '';
+  const push = (s) => { if (s.trim()) pieces.push(s.trim()); };
+  for (const sentence of sentences) {
+    for (const word of sentence.split(' ')) {
+      // A single "word" longer than the limit (rare) is cut into fixed-size parts.
+      const parts = word.length > TTS_CHUNK ? word.match(new RegExp(`.{1,${TTS_CHUNK}}`, 'gu')) : [word];
+      for (const part of parts) {
+        if (current && (current + ' ' + part).length > TTS_CHUNK) { push(current); current = part; }
+        else current = current ? current + ' ' + part : part;
+      }
+    }
+    push(current); // start each sentence in a new piece, so speech pauses naturally
+    current = '';
+  }
+  return pieces;
+}
+
+async function fetchSpeechPart(text, language) {
+  const params = new URLSearchParams({ ie: 'UTF-8', client: 'tw-ob', tl: language, q: text });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(`${TTS_URL}?${params}`, { signal: controller.signal, headers: { 'User-Agent': 'Mozilla/5.0' } });
+    const type = response.headers.get('content-type') || '';
+    if (!response.ok || !type.startsWith('audio/')) throw new Error(`speech service answered ${response.status}`);
+    return Buffer.from(await response.arrayBuffer());
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function speak(res, text, language) {
+  const pieces = splitForSpeech(text);
+  try {
+    // Fetch the parts 4 at a time, keeping their order. MP3 files can simply be joined.
+    const audio = [];
+    for (let i = 0; i < pieces.length; i += 4) {
+      audio.push(...(await Promise.all(pieces.slice(i, i + 4).map((p) => fetchSpeechPart(p, language)))));
+    }
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('Cache-Control', 'no-store');
+    return res.end(Buffer.concat(audio));
+  } catch (err) {
+    console.error('[api/ai] speech failed:', err.message);
+    return fail(res, 502, 'speech_failed', 'The free speech service is not answering right now. Please try again later.');
+  }
+}
+
 const FRIENDLY = {
   rate_limited: 'The free AI is busy right now (rate limit reached). Please try again in a minute.',
   timeout: 'The free AI took too long to answer. Please try again.',
@@ -236,6 +304,17 @@ export default async function handler(req, res) {
   if (!Object.hasOwn(LANGUAGES, language)) return fail(res, 400, 'bad_request', 'Unsupported language.');
   if (typeof input !== 'string' || !input.trim()) return fail(res, 400, 'bad_request', 'Input is empty.');
   if (input.length > MAX_INPUT) return fail(res, 400, 'bad_request', `Input is too long (max ${MAX_INPUT} characters).`);
+
+  // Read aloud audio: no AI and no OpenRouter key involved, so it has its own limit and returns MP3.
+  if (action === 'speak') {
+    if (input.length > MAX_SPEAK_INPUT) return fail(res, 400, 'bad_request', `Text is too long to read aloud (max ${MAX_SPEAK_INPUT} characters).`);
+    const wait = checkSpeakLimit(clientIp(req));
+    if (wait) {
+      res.setHeader('Retry-After', String(wait));
+      return fail(res, 429, 'too_many_requests', 'Too many read-aloud requests. Please wait a minute and try again.');
+    }
+    return speak(res, input, language);
+  }
 
   const user = readUserKey(req);
   if (user.invalid) return fail(res, 400, 'bad_request', 'The API key looks wrong. It should be one line with no spaces.');
