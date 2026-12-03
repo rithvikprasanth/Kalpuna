@@ -25,15 +25,15 @@ export async function render(root) {
   const aiLeft = await aiRequestsLeft();
   const upcoming = await upcomingBlocks();
 
-  // [icon, label, short label (used when the cards are narrow), value, small line under the value, chip colour]
-  // The colour only goes on the small icon chip, never on the number (see .icon-chip in styles.css).
+  // [label, value, small line under the value]. The figures are set in mono on one ruled sheet
+  // (styles.css .stat-row): no icon tiles, so the numbers carry the page.
   const stats = [
-    ['clock', 'Focus today', 'Today', formatMinutes(byDay[today] || 0), 'From Pomodoro sessions', 'brand'],
-    ['timer', 'Focus this week', 'This week', formatMinutes(weekMinutes), 'Monday to Sunday', 'brand'],
-    ['flame', 'Study streak', 'Streak', `${streak} ${streak === 1 ? 'day' : 'days'}`, streak ? 'Keep it going!' : 'Study today to start one', 'streak'],
-    ['quiz', 'Quiz average', 'Quiz avg', quizAvg === null ? 'n/a' : `${Math.round(quizAvg)}%`, `${quizzes.length} quiz${quizzes.length === 1 ? '' : 'zes'} taken`, 'quiz'],
-    ['sparkles', 'AI requests left', 'AI left', hasOwnKey() ? 'Own key' : `${aiLeft} / ${DAILY_LIMIT}`, hasOwnKey() ? 'No daily limit here' : 'Resets every day', 'ai'],
-    ['file', 'Pages read', 'Pages read', String(prog ? await pagesRead(prog.materials) : 0), prog ? `${prog.materials.length} PDF${prog.materials.length === 1 ? '' : 's'} in this roadmap` : 'Upload PDFs to track', 'done'],
+    ['Focus today', formatMinutes(byDay[today] || 0), 'From Pomodoro sessions'],
+    ['Focus this week', formatMinutes(weekMinutes), 'Monday to Sunday'],
+    ['Study streak', `${streak} ${streak === 1 ? 'day' : 'days'}`, streak ? 'Keep it going' : 'Study today to start one'],
+    ['Quiz average', quizAvg === null ? 'n/a' : `${Math.round(quizAvg)}%`, `${quizzes.length} quiz${quizzes.length === 1 ? '' : 'zes'} taken`],
+    ['AI requests left', hasOwnKey() ? 'Own key' : `${aiLeft} / ${DAILY_LIMIT}`, hasOwnKey() ? 'No daily limit here' : 'Resets every day'],
+    ['Pages read', String(prog ? await pagesRead(prog.materials) : 0), prog ? `${prog.materials.length} PDF${prog.materials.length === 1 ? '' : 's'} in this roadmap` : 'Upload PDFs to track'],
   ];
 
   root.innerHTML = `<div class="page">
@@ -41,18 +41,18 @@ export async function render(root) {
     <div class="stack-lg">
       <div class="dash-hero">
         <section class="card dash-ring-card" aria-label="Overall progress">
-          ${ring({ size: 180, stroke: 14, percent: prog?.overall || 0, label: `Overall progress ${clampPct(prog?.overall || 0)} percent`, center: `<div class="ring-value">${clampPct(prog?.overall || 0)}%</div><div class="xs muted">overall</div>` })}
+          ${ring({ size: 180, stroke: 8, percent: prog?.overall || 0, label: `Overall progress ${clampPct(prog?.overall || 0)} percent`, center: `<div class="ring-value">${clampPct(prog?.overall || 0)}%</div><div class="xs muted">overall</div>` })}
           ${path
             ? `<div class="stack-sm"><p class="small strong">${esc(path.title)}</p><p class="xs muted">${prog.topics.filter((t) => t.done).length} of ${prog.topics.length} topics checked</p></div>`
             : `<a class="btn btn-primary btn-sm" href="#/roadmap">${icon('plus')}Create a roadmap</a>`}
         </section>
-        <div class="grid-3">
-          ${stats.map(([ic, label, short, value, sub, chip]) => `<div class="card card-tight stat">
-            <span class="stat-label"><span class="icon-chip chip-${chip}">${icon(ic)}</span><span class="stat-label-text" title="${label}"><span class="label-full">${label}</span><span class="label-short">${short}</span></span></span>
+        <section class="card stat-row" aria-label="Study figures">
+          ${stats.map(([label, value, sub]) => `<div class="stat">
+            <span class="stat-label">${label}</span>
             <span class="stat-value">${esc(value)}</span>
             <span class="stat-sub">${esc(sub)}</span>
           </div>`).join('')}
-        </div>
+        </section>
       </div>
 
       <div class="grid-2">

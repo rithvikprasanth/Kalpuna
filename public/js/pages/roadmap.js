@@ -54,7 +54,7 @@ export async function render(root, { query }) {
                 ${path.active ? `<span class="badge badge-accent">${icon('target')}Active</span>` : ''}
                 ${path.source === 'sample' ? '<span class="badge badge-warning">Sample plan</span>' : `<span class="badge">${icon('sparkles')}AI plan</span>`}
               </div>
-              <p class="small muted">${esc(path.goal)} · ${esc(cap(path.level))} · ${path.hoursPerWeek} h/week · ${weeks.length} weeks</p>
+              <p class="small muted">${esc(path.goal)}. ${esc(cap(path.level))}, ${path.hoursPerWeek} h a week for ${weeks.length} weeks</p>
             </div>
             <div class="page-actions">
               ${path.active ? '' : `<button class="btn btn-secondary btn-sm" data-activate>${icon('target')}Set active</button>`}
@@ -124,7 +124,7 @@ const cap = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').sli
 function pathItem(p, selected) {
   return `<button class="path-item" data-path="${p.id}" ${selected ? 'aria-current="true"' : ''}>
     <span class="row-between"><span class="path-item-title">${esc(p.title)}</span>${p.active ? '<span class="badge badge-accent">Active</span>' : ''}</span>
-    <span class="xs muted">${p.weeks} weeks · ${p.hoursPerWeek} h/week</span>
+    <span class="xs muted">${p.weeks} weeks, ${p.hoursPerWeek} h a week</span>
   </button>`;
 }
 

@@ -106,7 +106,7 @@ function weekView(days, blocks, topicTitle) {
       return `<section class="day-col ${key === today ? 'is-today' : ''}" aria-label="${d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}">
         <div class="day-head"><span class="day-name">${d.toLocaleDateString([], { weekday: 'short' })}</span><span class="day-num">${d.getDate()}</span></div>
         ${dayBlocks.map((b) => `<button class="block is-${b.status}" data-block="${b.id}">
-            <span class="block-time">${b.start} · ${b.duration} min</span>
+            <span class="block-time">${b.start}</span><span class="xs muted">${b.duration} min</span>
             <span>${esc(topicTitle(b.topicId))}</span>
             <span class="badge ${STATUS_BADGE[b.status]}">${STATUS_LABEL[b.status]}</span>
           </button>`).join('')}
@@ -228,7 +228,7 @@ function openBlockDetails(block, topics, topicName) {
   const modal = openModal({
     title: 'Focus block',
     body: `<div class="stack">
-      <div class="row"><span class="badge ${STATUS_BADGE[block.status]}">${STATUS_LABEL[block.status]}</span><span class="small">${esc(when)} · ${block.duration} min</span></div>
+      <div class="row"><span class="badge ${STATUS_BADGE[block.status]}">${STATUS_LABEL[block.status]}</span><span class="small">${esc(when)}, ${block.duration} min</span></div>
       <p class="strong">${esc(topicName)}</p>
       <div class="row wrap">
         ${block.status === 'planned' ? `<button class="btn btn-primary btn-sm" data-act="start">${icon('play')}Start now</button>` : ''}

@@ -118,7 +118,7 @@ function materialCard(m, pct, topicTitle, lastPage) {
       <div class="file-icon">${icon('file')}</div>
       <div class="grow">
         <h3 class="material-name">${esc(m.name)}</h3>
-        <p class="xs muted">${esc(topicTitle)} · ${m.totalPages} ${m.totalPages === 1 ? 'page' : 'pages'} · ${formatBytes(m.size)}</p>
+        <p class="xs muted">${esc(topicTitle)}, ${m.totalPages} ${m.totalPages === 1 ? 'page' : 'pages'}, ${formatBytes(m.size)}</p>
       </div>
     </div>
     ${progressBar({ label: `Page ${lastPage} of ${m.totalPages}`, percent: pct, small: true })}
