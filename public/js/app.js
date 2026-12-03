@@ -27,10 +27,13 @@ const NAV = [
 
 function renderNav() {
   $('#brand-mark').innerHTML = icon('logo');
-  // Both labels are rendered; CSS shows the short one on phones. aria-label keeps the full name for screen readers.
+  // Both labels are rendered and CSS shows one: the full label on laptops, the short one on phones.
+  // No aria-label: the visible word IS the accessible name, so a voice-control user can say
+  // "click Home" on a phone (WCAG 2.5.3, label in name). On the tablet icon rail the full label
+  // is hidden visually but kept for screen readers (see styles.css).
   $('#nav').innerHTML = NAV.map(
     ([route, label, short, ic]) =>
-      `<a class="nav-link" href="#/${route}" data-route="${route}" aria-label="${label}">${icon(ic)}<span class="nav-full">${label}</span><span class="nav-short" aria-hidden="true">${short}</span></a>`
+      `<a class="nav-link" href="#/${route}" data-route="${route}">${icon(ic)}<span class="nav-full">${label}</span><span class="nav-short">${short}</span></a>`
   ).join('');
 }
 
@@ -66,7 +69,8 @@ function renderMiniTimer(t) {
   el.innerHTML = `<span class="mini-timer-icon">${icon(t.status === 'running' ? 'timer' : t.status === 'paused' ? 'pause' : 'play')}</span>
     <span class="grow">${t.label}${state}</span>
     <span class="time">${formatClock(t.remaining)}</span>`;
-  el.setAttribute('aria-label', `${t.label}${state}, ${formatClock(t.remaining)}. Open Pomodoro`);
+  // Starts with the visible text ("Focus (ready) 25:00") so voice control can match it (WCAG 2.5.3).
+  el.setAttribute('aria-label', `${t.label}${state} ${formatClock(t.remaining)}, open Pomodoro`);
 }
 
 async function main() {

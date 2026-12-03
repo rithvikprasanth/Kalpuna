@@ -187,12 +187,22 @@ function openBlockForm(block, topics) {
           const err = $('#bf-error', el);
           const duration = Number(f.duration.value);
           let msg = '';
-          if (!f.date.value) msg = 'Pick a date.';
-          else if (!f.start.value) msg = 'Pick a start time.';
-          else if (!(duration >= 15 && duration <= 240)) msg = 'Duration must be between 15 and 240 minutes.';
+          let bad = null; // the field with the problem
+          if (!f.date.value) [msg, bad] = ['Pick a date.', f.date];
+          else if (!f.start.value) [msg, bad] = ['Pick a start time.', f.start];
+          else if (!(duration >= 15 && duration <= 240)) [msg, bad] = ['Duration must be between 15 and 240 minutes.', f.duration];
           err.textContent = msg;
           err.hidden = !msg;
-          if (msg) return false;
+          // Screen readers: mark the bad field invalid, link it to the message and move focus to it.
+          [f.date, f.start, f.duration].forEach((input) => {
+            input.setAttribute('aria-invalid', String(input === bad));
+            if (input === bad) input.setAttribute('aria-describedby', 'bf-error');
+            else input.removeAttribute('aria-describedby');
+          });
+          if (bad) {
+            bad.focus();
+            return false;
+          }
           const startsAt = new Date(`${f.date.value}T${f.start.value}`).getTime();
           const status = isEdit && block.status === 'done' ? 'done' : startsAt + duration * 60000 < Date.now() ? 'missed' : 'planned';
           await put('focus_blocks', {

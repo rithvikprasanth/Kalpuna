@@ -151,7 +151,7 @@ function weekCard(w, topicPct, materials) {
 function topicRow(t, pct, materialCount) {
   const id = `topic-${t.id}`;
   return `<li class="topic ${t.done ? 'is-done' : ''}">
-    <input type="checkbox" class="topic-check" id="${id}" data-topic-check="${t.id}" ${t.done ? 'checked' : ''}>
+    <input type="checkbox" class="topic-check" id="${id}" data-topic-check="${t.id}" ${t.done ? 'checked' : ''} aria-label="Mark ${esc(t.title)} as done">
     <label for="${id}" class="topic-label grow">
       <span class="topic-title">${esc(t.title)}</span>
       ${t.description ? `<span class="xs muted">${esc(t.description)}</span>` : ''}
@@ -161,8 +161,8 @@ function topicRow(t, pct, materialCount) {
       ${materialCount ? `<span class="badge ${pct >= 100 ? 'badge-success' : 'badge-accent'}">${icon('file')}${clampPct(pct)}%</span>` : ''}
     </span>
     <span class="topic-actions">
-      <button class="btn btn-ghost btn-sm" data-study="${t.id}" aria-label="Start a focus session for ${esc(t.title)}">${icon('play')}Study</button>
-      <a class="btn btn-ghost btn-sm" href="#/materials?topic=${t.id}" aria-label="Study material for ${esc(t.title)}">${icon('book')}Material</a>
+      <button class="btn btn-ghost btn-sm" data-study="${t.id}" aria-label="Study ${esc(t.title)}">${icon('play')}Study</button>
+      <a class="btn btn-ghost btn-sm" href="#/materials?topic=${t.id}" aria-label="Material for ${esc(t.title)}">${icon('book')}Material</a>
     </span>
   </li>`;
 }
@@ -173,7 +173,7 @@ async function openCreateForm() {
   const body = `<form class="stack" id="roadmap-form" novalidate>
     <div class="field">
       <label class="label" for="rf-goal">What do you want to learn?</label>
-      <input class="input" id="rf-goal" name="goal" required maxlength="200" placeholder="e.g. Python for data analysis">
+      <input class="input" id="rf-goal" name="goal" required maxlength="200" placeholder="e.g. Python for data analysis" aria-describedby="rf-goal-error">
       <span class="field-error" id="rf-goal-error" hidden>Please describe your goal (at least 3 characters).</span>
     </div>
     <div class="grid-3">

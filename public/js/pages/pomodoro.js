@@ -35,7 +35,7 @@ export async function render(root) {
       <section class="card pomo-main phase-${t.phase}" id="pomo-card" aria-label="Timer">
         <div class="pomo-phase" id="pomo-phase">${icon('timer')}<span>${t.label}</span></div>
         ${ring({ size: 300, stroke: 14, percent: 100, className: 'pomo-ring', label: 'Time remaining', center: `<div class="ring-value" id="pomo-time" aria-live="off">${formatClock(t.remaining)}</div><div class="small muted" id="pomo-sub"></div>` })}
-        <div class="session-dots" id="pomo-dots" aria-label="Sessions in this cycle"></div>
+        <div class="session-dots" id="pomo-dots" role="img" aria-label="Sessions in this cycle"></div>
         <div class="pomo-controls">
           <button class="btn btn-ghost btn-icon" id="pomo-reset" aria-label="Reset timer" title="Reset">${icon('reset')}</button>
           <button class="btn btn-primary btn-lg" id="pomo-toggle"></button>
@@ -55,7 +55,7 @@ export async function render(root) {
           <div class="card-header"><h2>Timer lengths</h2><span class="xs muted">minutes</span></div>
           <form class="stack" id="pomo-lengths" novalidate>
             <div class="row wrap" role="group" aria-label="Quick presets">
-              ${PRESETS.map(([label, f, s, l]) => `<button type="button" class="btn btn-secondary btn-sm" data-preset="${f},${s},${l}" aria-label="Preset: ${f} minutes focus, ${s} minutes break">${label}</button>`).join('')}
+              ${PRESETS.map(([label, f, s, l]) => `<button type="button" class="btn btn-secondary btn-sm" data-preset="${f},${s},${l}" aria-label="${label}: ${f} minutes focus, ${s} minutes break">${label}</button>`).join('')}
             </div>
             <div class="form-grid">
               ${lengthField('focus', 'Focus', prefs.focus)}
