@@ -9,7 +9,7 @@
 //   saved in IndexedDB by the app itself. Your study data never goes through this file.
 //
 // Bump VERSION when the list below changes, so old caches are cleaned up.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `learnpath-${VERSION}`;
 const NETWORK_TIMEOUT_MS = 4000;
 
@@ -45,13 +45,10 @@ const APP_SHELL = [
   '/vendor/pdf.worker.min.mjs',
   '/vendor/fonts/atkinson-400.woff2',
   '/vendor/fonts/atkinson-700.woff2',
-  '/vendor/fonts/hanken-500.woff2',
-  '/vendor/fonts/hanken-600.woff2',
-  '/vendor/fonts/newsreader-400.woff2',
-  '/vendor/fonts/newsreader-400-italic.woff2',
-  '/vendor/fonts/newsreader-500.woff2',
-  '/vendor/fonts/plex-mono-400.woff2',
-  '/vendor/fonts/plex-mono-500.woff2',
+  '/vendor/fonts/inter-400.woff2',
+  '/vendor/fonts/inter-500.woff2',
+  '/vendor/fonts/inter-600.woff2',
+  '/vendor/fonts/inter-700.woff2',
 ];
 
 self.addEventListener('install', (event) => {

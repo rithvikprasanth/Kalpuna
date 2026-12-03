@@ -81,7 +81,7 @@ export async function render(root, { param, query }) {
       <div class="stack-sm">
         <h2 class="small strong">Pages</h2>
         <div class="page-map" id="v-map" role="group" aria-label="Page completion map"></div>
-        <p class="xs muted">${icon('info', 'sr-only')}Green = read (5 s or more). Dashed = visited.</p>
+        <p class="xs muted">${icon('info', 'sr-only')}Green = read (5 s or more). Blue = visited.</p>
       </div>
       <hr class="divider">
       <section class="stack" aria-labelledby="buddy-title">

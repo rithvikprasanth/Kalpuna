@@ -24,7 +24,6 @@ export function barChart(canvas, labels, values, { unit = 'h', unitName = 'hours
   const text = token('--text-muted');
   const grid = token('--border');
   const font = { family: token('--font') }; // follows the "easy-to-read font" setting too
-  const figures = { family: token('--font-figure') }; // axis numbers in the mono figure face
   return new window.Chart(canvas, {
     type: 'bar',
     data: {
@@ -35,8 +34,9 @@ export function barChart(canvas, labels, values, { unit = 'h', unitName = 'hours
           data: values,
           backgroundColor: token('--brand'),
           hoverBackgroundColor: token('--brand-hover'),
-          borderRadius: 6,
-          maxBarThickness: 24,
+          borderRadius: { topLeft: 4, topRight: 4 },
+          borderSkipped: 'bottom',
+          maxBarThickness: 28,
         },
       ],
     },
@@ -50,7 +50,7 @@ export function barChart(canvas, labels, values, { unit = 'h', unitName = 'hours
           backgroundColor: token('--surface'),
           titleColor: token('--text'),
           bodyColor: token('--text'),
-          borderColor: token('--rule-ink'),
+          borderColor: token('--border-strong'),
           borderWidth: 1,
           padding: 8,
           displayColors: false,
@@ -65,7 +65,7 @@ export function barChart(canvas, labels, values, { unit = 'h', unitName = 'hours
           border: { display: false },
           // The axis names its unit, so "25" can't be read as hours when it means minutes.
           title: { display: true, text: unitName, color: text, font },
-          ticks: { color: text, font: figures, precision: unit === 'h' ? 1 : 0, maxTicksLimit: 5 },
+          ticks: { color: text, font, precision: unit === 'h' ? 1 : 0, maxTicksLimit: 5 },
         },
       },
     },

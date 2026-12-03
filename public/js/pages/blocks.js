@@ -106,7 +106,7 @@ function weekView(days, blocks, topicTitle) {
       return `<section class="day-col ${key === today ? 'is-today' : ''}" aria-label="${d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}">
         <div class="day-head"><span class="day-name">${d.toLocaleDateString([], { weekday: 'short' })}</span><span class="day-num">${d.getDate()}</span></div>
         ${dayBlocks.map((b) => `<button class="block is-${b.status}" data-block="${b.id}">
-            <span class="block-time">${b.start}</span><span class="xs muted">${b.duration} min</span>
+            <span class="block-time">${b.start}, ${b.duration} min</span>
             <span>${esc(topicTitle(b.topicId))}</span>
             <span class="badge ${STATUS_BADGE[b.status]}">${STATUS_LABEL[b.status]}</span>
           </button>`).join('')}

@@ -34,7 +34,7 @@ export async function render(root) {
     <div class="pomo-layout">
       <section class="card pomo-main phase-${t.phase}" id="pomo-card" aria-label="Timer">
         <div class="pomo-phase" id="pomo-phase">${icon('timer')}<span>${t.label}</span></div>
-        ${ring({ size: 300, stroke: 8, percent: 100, className: 'pomo-ring', label: 'Time remaining', center: `<div class="ring-value" id="pomo-time" aria-live="off">${formatClock(t.remaining)}</div><div class="small muted" id="pomo-sub"></div>` })}
+        ${ring({ size: 300, stroke: 14, percent: 100, className: 'pomo-ring', label: 'Time remaining', center: `<div class="ring-value" id="pomo-time" aria-live="off">${formatClock(t.remaining)}</div><div class="small muted" id="pomo-sub"></div>` })}
         <div class="session-dots" id="pomo-dots" role="img" aria-label="Sessions in this cycle"></div>
         <div class="pomo-controls">
           <button class="btn btn-ghost btn-icon" id="pomo-reset" aria-label="Reset timer" title="Reset">${icon('reset')}</button>
