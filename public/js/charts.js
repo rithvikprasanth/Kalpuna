@@ -32,8 +32,8 @@ export function barChart(canvas, labels, values, { unit = 'h', unitName = 'hours
         {
           label,
           data: values,
-          backgroundColor: token('--accent'),
-          hoverBackgroundColor: token('--accent-hover'),
+          backgroundColor: token('--brand'),
+          hoverBackgroundColor: token('--brand-hover'),
           borderRadius: { topLeft: 4, topRight: 4 },
           borderSkipped: 'bottom',
           maxBarThickness: 28,

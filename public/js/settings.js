@@ -54,22 +54,39 @@ export function clearSettingsCache() {
 }
 
 // ---------- theme (localStorage, so it applies before IndexedDB loads) ----------
+// The schedule (light by day, dark from 8:30 pm to 6 am) lives in theme-init.js as window.LPTheme,
+// because it must also run before the page paints.
 export function getTheme() {
-  try {
-    return localStorage.getItem('lp-theme') === 'dark' ? 'dark' : 'light';
-  } catch {
-    return 'light';
-  }
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 }
 
-function applyTheme(theme) {
+function applyTheme(theme, { remember = true } = {}) {
   document.documentElement.dataset.theme = theme;
   try {
-    localStorage.setItem('lp-theme', theme);
+    if (!remember) {
+      // Following the clock: forget any old choice.
+      localStorage.removeItem('lp-theme');
+      localStorage.removeItem('lp-theme-until');
+    } else if (theme === window.LPTheme.scheduledTheme()) {
+      // Switching back to what the clock wants is the same as following the schedule.
+      localStorage.removeItem('lp-theme');
+      localStorage.removeItem('lp-theme-until');
+    } else {
+      // The student's own choice lasts until the next scheduled change.
+      localStorage.setItem('lp-theme', theme);
+      localStorage.setItem('lp-theme-until', String(window.LPTheme.nextSwitch()));
+    }
   } catch {
     /* storage blocked: theme still applies for this visit */
   }
   window.dispatchEvent(new CustomEvent('theme-changed', { detail: theme }));
+}
+
+// Called every minute (app.js): when 8:30 pm or 6 am arrives, or a choice runs out,
+// switch to what the schedule wants. Does nothing while the student's choice still applies.
+export function followThemeSchedule() {
+  const want = window.LPTheme.currentTheme();
+  if (want !== getTheme()) applyTheme(want, { remember: false });
 }
 
 // Change the theme. If `origin` is given ({ x, y } in viewport pixels), the new theme

@@ -80,7 +80,7 @@ export async function render(root, { param, query }) {
       </div>
       <div class="stack-sm">
         <h2 class="small strong">Pages</h2>
-        <div class="page-map" id="v-map" role="list" aria-label="Page completion map"></div>
+        <div class="page-map" id="v-map" role="group" aria-label="Page completion map"></div>
         <p class="xs muted">${icon('info', 'sr-only')}Green = read (5 s or more). Blue = visited.</p>
       </div>
       <hr class="divider">
@@ -127,7 +127,7 @@ export async function render(root, { param, query }) {
       const r = progress.get(n);
       const cls = r?.completed ? 'is-done' : r ? 'is-visited' : '';
       const state = r?.completed ? 'read' : r ? 'visited' : 'not visited';
-      return `<button class="page-cell ${cls} ${n === current ? 'is-current' : ''}" data-page="${n}" role="listitem" aria-label="Page ${n}, ${state}" ${n === current ? 'aria-current="page"' : ''}>${n}</button>`;
+      return `<button class="page-cell ${cls} ${n === current ? 'is-current' : ''}" data-page="${n}" aria-label="Page ${n}, ${state}" ${n === current ? 'aria-current="page"' : ''}>${n}</button>`;
     }).join('');
   }
 

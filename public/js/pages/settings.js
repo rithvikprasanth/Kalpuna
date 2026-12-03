@@ -39,7 +39,7 @@ export async function render(root) {
 
         <section class="card" aria-labelledby="s-look">
           <div class="card-header"><h2 id="s-look">Appearance and accessibility</h2></div>
-          ${switchRow('theme', 'Dark theme', 'Easier on the eyes at night.', getTheme() === 'dark')}
+          ${switchRow('theme', 'Dark theme', 'Turns on by itself at 8:30 pm and off at 6 am. Switching it yourself lasts until the next change.', getTheme() === 'dark')}
           ${switchRow('readableFont', 'Easy-to-read font', 'Atkinson Hyperlegible with wider spacing; helps many dyslexic and low-vision readers.', a11y.readableFont)}
           ${switchRow('largeText', 'Large text', 'Makes all text about 12% bigger.', a11y.largeText)}
         </section>

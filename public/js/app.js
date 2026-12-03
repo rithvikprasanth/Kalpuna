@@ -2,7 +2,7 @@
 import { icon } from './icons.js';
 import { startRouter } from './router.js';
 import { initTimer, subscribe } from './timer.js';
-import { getTheme, setTheme, themeOrigin, applyA11y } from './settings.js';
+import { getTheme, setTheme, themeOrigin, applyA11y, followThemeSchedule } from './settings.js';
 import { aiRequestsLeft, DAILY_LIMIT, hasOwnKey } from './ai-client.js';
 import { openDB } from './db.js';
 import { formatClock, toast, $ } from './ui.js';
@@ -37,6 +37,32 @@ function renderNav() {
   ).join('');
 }
 
+// The theme button sits in each page's header, next to that page's buttons (on the Dashboard,
+// right beside "Read"). Pages redraw their own header, so we watch #main and add the button
+// back whenever a header appears without one. The PDF viewer has a toolbar instead of a header.
+// On phones the header copy is hidden and the one in the top bar (index.html) is used.
+function ensureHeaderToggle() {
+  const main = $('#main');
+  const header = main.querySelector('.page-header');
+  const host = header || main.querySelector('.viewer-toolbar');
+  if (!host || host.querySelector('.theme-toggle')) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn btn-secondary btn-icon theme-toggle theme-toggle-header';
+  if (header) {
+    let actions = header.querySelector('.page-actions');
+    if (!actions) {
+      actions = document.createElement('div');
+      actions.className = 'page-actions';
+      header.append(actions);
+    }
+    actions.prepend(btn);
+  } else {
+    host.append(btn);
+  }
+  renderThemeButton();
+}
+
 function highlightNav(name) {
   const active = name === 'viewer' ? 'materials' : name;
   document.querySelectorAll('.nav-link').forEach((a) => {
@@ -45,11 +71,15 @@ function highlightNav(name) {
   });
 }
 
+// Icon-only button, so the name comes from aria-label (and title shows it on hover).
 function renderThemeButton() {
   const dark = getTheme() === 'dark';
-  const btn = $('#theme-toggle');
-  btn.innerHTML = `${icon(dark ? 'sun' : 'moon')}<span>${dark ? 'Light' : 'Dark'} theme</span>`;
-  btn.setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} theme`);
+  const name = `Switch to ${dark ? 'light' : 'dark'} theme`;
+  document.querySelectorAll('.theme-toggle').forEach((btn) => {
+    btn.innerHTML = icon(dark ? 'sun' : 'moon');
+    btn.setAttribute('aria-label', name);
+    btn.title = name;
+  });
 }
 
 async function renderQuota() {
@@ -84,10 +114,16 @@ async function main() {
   renderNav();
   renderThemeButton();
   await applyA11y();
-  $('#theme-toggle').addEventListener('click', (e) =>
-    setTheme(getTheme() === 'dark' ? 'light' : 'dark', themeOrigin(e, e.currentTarget))
-  );
+  // One click handler for every theme button (header, viewer toolbar, phone top bar).
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.theme-toggle');
+    if (btn) setTheme(getTheme() === 'dark' ? 'light' : 'dark', themeOrigin(e, btn));
+  });
   window.addEventListener('theme-changed', renderThemeButton);
+  new MutationObserver(ensureHeaderToggle).observe($('#main'), { childList: true, subtree: true });
+  // Light by day, dark after 8:30 pm: check every minute and when the tab comes back into view.
+  setInterval(followThemeSchedule, 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) followThemeSchedule(); });
 
   await initTimer();
   let lastStatus = '';
