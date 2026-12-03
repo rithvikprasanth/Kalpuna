@@ -84,15 +84,16 @@ async function handleApi(req, res) {
 }
 
 async function handleStatic(req, res) {
-  let path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-  if (path === '/') path = '/index.html';
-  const file = normalize(join(publicDir, path));
-  // Block "../" tricks that try to leave /public.
-  if (!file.startsWith(publicDir)) {
-    res.statusCode = 403;
-    return res.end('Forbidden');
-  }
   try {
+    // Inside the try: a broken % code in the path (like /%E0%A4%A) is a 404, not a crash.
+    let path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    if (path === '/') path = '/index.html';
+    const file = normalize(join(publicDir, path));
+    // Block "../" tricks that try to leave /public.
+    if (!file.startsWith(publicDir)) {
+      res.statusCode = 403;
+      return res.end('Forbidden');
+    }
     const info = await stat(file);
     if (!info.isFile()) throw new Error('not a file');
     res.setHeader('Content-Type', MIME[extname(file).toLowerCase()] || 'application/octet-stream');

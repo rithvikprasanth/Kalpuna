@@ -283,7 +283,7 @@ export async function initTimer() {
     if (e.detail.key !== 'pomodoro') return;
     const oldLength = state.lengthMs || durationFor(state.phase);
     settings = e.detail.value;
-    applyNewLength(oldLength);
+    if (!state.blockId) applyNewLength(oldLength); // a focus block keeps its own length; new lengths apply from the next phase
     save();
     emit();
   });
