@@ -157,7 +157,8 @@ async function completePhase(natural, endTime = Date.now()) {
   const duration = state.lengthMs || durationFor(finished);
   const left = state.status === 'running' ? Math.max(0, state.endsAt - endTime) : state.remainingMs;
   const session = {
-    id: uid(),
+    // Fixed id per session: if two tabs both finish it, the second save overwrites the first.
+    id: state.startedAt ? `focus-${state.startedAt}` : uid(),
     topicId: state.topicId,
     pathId: state.pathId,
     blockId: state.blockId,
@@ -272,6 +273,12 @@ export async function initTimer() {
   clearInterval(ticking);
   ticking = setInterval(check, 250);
   document.addEventListener('visibilitychange', check);
+  // Another tab started, paused or reset the timer: follow it.
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY) return;
+    state = load() || freshState();
+    emit();
+  });
   window.addEventListener('settings-changed', (e) => {
     if (e.detail.key !== 'pomodoro') return;
     const oldLength = state.lengthMs || durationFor(state.phase);

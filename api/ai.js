@@ -37,7 +37,7 @@ function makeLimiter({ perIpPerMinute, perIpPerDay, allPerMinute }) {
     return 0;
   };
 }
-export const checkRateLimit = makeLimiter({ perIpPerMinute: 8, perIpPerDay: 80, allPerMinute: 18 });
+export const checkRateLimit = makeLimiter({ perIpPerMinute: 8, perIpPerDay: 15, allPerMinute: 18 });
 const checkSpeakLimit = makeLimiter({ perIpPerMinute: 10, perIpPerDay: 150, allPerMinute: 60 });
 
 function clientIp(req) {

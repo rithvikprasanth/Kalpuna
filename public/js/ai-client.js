@@ -6,7 +6,7 @@ import { get, put } from './db.js';
 import { getSetting, setSetting } from './settings.js';
 import { dateKey } from './ui.js';
 
-export const DAILY_LIMIT = 50; // AI requests per browser per day (the student can reset it in Settings)
+export const DAILY_LIMIT = 15; // AI requests per browser per day (the student can reset it in Settings)
 const CLIENT_TIMEOUT_MS = 62000; // a little longer than the server's 60 s limit
 
 // SHA-256 of a string as hex, used as a short cache key.
@@ -94,7 +94,7 @@ export async function askAI(action, input, language, { isRetry = false } = {}) {
     const body = await response.json().catch(() => null);
 
     // Requests that reached the AI service count toward today's limit.
-    if (!ownKey && !isRetry && (!body || !['bad_request', 'no_key'].includes(body.error))) await countRequest();
+    if (!ownKey && !isRetry && (!body || !['bad_request', 'no_key', 'too_many_requests'].includes(body.error))) await countRequest();
 
     if (!body && response.status === 504) return { ok: false, error: 'timeout', message: 'The free AI took too long to answer. Please try again; it is often faster the second time.' };
     if (!body) return { ok: false, error: 'network', message: 'Could not reach the AI service. Check your internet connection.' };

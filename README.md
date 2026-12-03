@@ -92,9 +92,9 @@ The server then **verifies** every answer. It extracts the JSON, validates each 
 
 - The function is **not** a general proxy: it accepts only the 3 AI actions plus `speak`, and 8 languages, and caps input at 4,000 characters.
 - The OpenRouter key lives only in a server environment variable, never in the browser or the repo.
-- **Server-side rate limits** on the shared key: per IP 8 requests/minute and 80/day, and 18/minute overall (OpenRouter's free tier allows 20/minute). They're held in memory, so they are best-effort, but they stop a script from draining the quota in minutes.
+- **Server-side rate limits** on the shared key: per IP 8 requests/minute and 15/day, and 18/minute overall (OpenRouter's free tier allows 20/minute). They're held in memory, so they are best-effort, but they stop a script from draining the quota in minutes.
 - **Bring your own key:** Settings → *Use your own AI key*. It stays in that browser's `localStorage` (never in backups), is sent in an `X-User-Api-Key` header for the request, is never stored or logged, and skips the shared limits.
-- Each browser is limited to 50 AI requests per day (shown in the UI), and every answer is cached.
+- Each browser is limited to 15 AI requests per day (shown in the UI), and every answer is cached.
 - Up to 3 free fallback models (`OPENROUTER_MODELS`) are tried in order. "Thinking" is turned off, which makes answers about twice as fast and stops long plans being cut off.
 - **Security headers** in `vercel.json`: a strict Content-Security-Policy (no inline scripts, same-origin only, no framing), `nosniff`, no referrer and a locked-down Permissions-Policy.
 - **Read aloud** first uses a voice installed on the device (nothing is sent). Many devices, such as Chrome on Windows, only have English and Hindi voices, so for the other languages the browser asks `/api/ai` (`action: "speak"`) for MP3 audio. The function gets it from Google Translate's free speech service (the one the open-source gTTS library uses). It needs no key but is unofficial, so it could change; it has its own per-IP limit and never touches the AI quota.

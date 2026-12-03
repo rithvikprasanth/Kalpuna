@@ -38,7 +38,7 @@ Phase 4: polish pass and final README (see git log)
 - Live site: https://learnpath-app.vercel.app (deployed; one real explain call confirmed working).
 - Added server-side rate limits for the shared key (in-memory, best effort), bring-your-own-OpenRouter-key (localStorage + X-User-Api-Key header), and security headers/CSP in vercel.json (theme script moved to public/js/theme-init.js). Smoke test covers the limit and own key.
 
-- Removed the "free for a limited time" notice, the paywall switch and public/js/plan.js: the project is open source (MIT). DAILY_LIMIT (50) now lives in ai-client.js.
+- Removed the "free for a limited time" notice, the paywall switch and public/js/plan.js: the project is open source (MIT). DAILY_LIMIT (15, matching the server limit per IP) lives in ai-client.js.
 
 ## Known issues
 - Server rate limit is per function instance (in memory); a persistent store (Upstash/Vercel KV) would make it exact.

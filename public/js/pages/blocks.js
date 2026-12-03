@@ -149,7 +149,7 @@ async function markMissed(blocks) {
 
 async function startBlock(block) {
   const topic = block.topicId ? await get('topics', block.topicId) : null;
-  startFocusFor(block.topicId, topic?.pathId || null, block.id);
+  startFocusFor(block.topicId, topic?.pathId || null, block.id, block.duration);
   toast('Focus block started. It is marked done when this focus session ends.', 'success');
   navigate('#/pomodoro');
 }

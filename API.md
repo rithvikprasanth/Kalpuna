@@ -55,7 +55,7 @@ Errors: `{ "ok": false, "error": "<code>", "message": "friendly text" }`
 | 405 | `method_not_allowed` | not a POST |
 | 401 | `invalid_key` | OpenRouter rejected the student's own key |
 | 429 | `rate_limited` | OpenRouter free limit reached |
-| 429 | `too_many_requests` | shared-key limit per IP (8/min, 80/day) or overall (18/min); has `Retry-After` |
+| 429 | `too_many_requests` | shared-key limit per IP (8/min, 15/day) or overall (18/min); has `Retry-After` |
 | 500 | `no_key` | `OPENROUTER_API_KEY` is not set |
 | 502 | `bad_output` | model reply was not valid JSON after one retry |
 | 502 | `upstream` | OpenRouter error |
