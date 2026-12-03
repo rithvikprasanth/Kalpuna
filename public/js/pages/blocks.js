@@ -6,7 +6,7 @@ import { startFocusFor } from '../timer.js';
 import { barChart, focusMinutesByDay, focusUnit, focusEmptyState, startOfWeek, addDays } from '../charts.js';
 import { navigate, refresh } from '../router.js';
 import { icon } from '../icons.js';
-import { esc, openModal, confirmModal, toast, emptyState, dateKey, formatMinutes, $ } from '../ui.js';
+import { esc, openModal, confirmModal, toast, emptyState, dateKey, formatMinutes, topicOptions, $ } from '../ui.js';
 
 const STATUS_BADGE = { planned: 'badge-accent', done: 'badge-success', missed: 'badge-warning' };
 const STATUS_LABEL = { planned: 'Planned', done: 'Done', missed: 'Missed' };
@@ -155,10 +155,7 @@ async function startBlock(block) {
 }
 
 function topicSelect(topics, selected) {
-  const weeks = [...new Set(topics.map((t) => t.week))];
-  return `<select class="select" id="bf-topic" name="topic"><option value="">Free study (no topic)</option>${weeks
-    .map((w) => `<optgroup label="Week ${w}">${topics.filter((t) => t.week === w).map((t) => `<option value="${t.id}" ${t.id === selected ? 'selected' : ''}>${esc(t.title)}</option>`).join('')}</optgroup>`)
-    .join('')}</select>`;
+  return `<select class="select" id="bf-topic" name="topic"><option value="">Free study (no topic)</option>${topicOptions(topics, selected)}</select>`;
 }
 
 function openBlockForm(block, topics) {

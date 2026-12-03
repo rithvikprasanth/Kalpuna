@@ -87,7 +87,7 @@ export async function render(root, { query }) {
     if (t.hasAttribute('data-delete')) {
       const ok = await confirmModal({
         title: 'Delete this roadmap?',
-        message: `"${path.title}" and its topics, PDFs and page progress will be removed from this browser. This cannot be undone.`,
+        message: `"${path.title}" and its topics, PDFs, page progress and quiz scores will be removed from this browser. This cannot be undone.`,
         confirmLabel: 'Delete roadmap',
         danger: true,
       });
@@ -341,7 +341,11 @@ async function setActive(pathId) {
 
 async function deletePath(pathId) {
   const materials = await getAllByIndex('materials', 'pathId', pathId);
-  for (const m of materials) await delByIndex('page_progress', 'materialId', m.id);
+  for (const m of materials) {
+    await delByIndex('page_progress', 'materialId', m.id);
+    await del('settings', `reader:${m.id}`);
+  }
+  for (const t of await getAllByIndex('topics', 'pathId', pathId)) await delByIndex('quiz_attempts', 'topicId', t.id);
   await delByIndex('materials', 'pathId', pathId);
   await delByIndex('topics', 'pathId', pathId);
   const path = await get('paths', pathId);

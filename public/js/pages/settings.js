@@ -242,8 +242,10 @@ export async function render(root) {
     try {
       for (const name of EXPORT_STORES) {
         if (!Array.isArray(data.stores[name])) continue;
+        // PDFs stay in this browser, so keep each one's last page and zoom ("reader:<id>" settings).
+        const keep = name === 'settings' ? (await getAll('settings')).filter((r) => String(r.key).startsWith('reader:')) : [];
         await clear(name);
-        await putMany(name, data.stores[name]);
+        await putMany(name, [...data.stores[name], ...keep]);
       }
       clearSettingsCache();
       toast('Backup imported. Reloading...', 'success');

@@ -5,7 +5,7 @@ import { getActivePath, materialPercent } from '../progress.js';
 import { openPdf, looksLikePdf, closePdf } from '../pdf-loader.js';
 import { navigate, refresh } from '../router.js';
 import { icon } from '../icons.js';
-import { esc, toast, progressBar, emptyState, confirmModal, formatBytes, setLoading, skeleton, $ } from '../ui.js';
+import { esc, toast, progressBar, emptyState, confirmModal, formatBytes, setLoading, skeleton, topicOptions, $ } from '../ui.js';
 
 const MAX_BYTES = 20 * 1024 * 1024; // 20 MB
 
@@ -28,10 +28,6 @@ export async function render(root, { query }) {
   const lastPages = await Promise.all(materials.map(async (m) => (await get('settings', `reader:${m.id}`))?.value?.lastPage || 1));
   const topicName = (id) => (id ? topics.find((t) => t.id === id)?.title || 'Unknown topic' : 'General reading');
 
-  const weeks = [...new Set(topics.map((t) => t.week))];
-  const topicOptions = weeks
-    .map((w) => `<optgroup label="Week ${w}">${topics.filter((t) => t.week === w).map((t) => `<option value="${t.id}" ${t.id === topicFilter ? 'selected' : ''}>${esc(t.title)}</option>`).join('')}</optgroup>`)
-    .join('');
 
   root.innerHTML = `<div class="page">
     ${header()}
@@ -46,7 +42,7 @@ export async function render(root, { query }) {
             <label class="label" for="up-topic">Topic <span class="label-hint">(optional)</span></label>
             <select class="select" id="up-topic">
               <option value="" ${topicFilter ? '' : 'selected'}>No topic (general reading)</option>
-              ${topicOptions}
+              ${topicOptions(topics, topicFilter)}
             </select>
             <span class="hint">${path ? 'Link it to a topic to count it in your roadmap progress.' : 'Create a roadmap to link PDFs to topics.'}</span>
           </div>

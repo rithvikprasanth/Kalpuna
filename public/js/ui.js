@@ -203,6 +203,17 @@ export function setRing(ringEl, fraction) {
   fill.setAttribute('stroke-dashoffset', String(c * (1 - f)));
 }
 
+// ---------- topic picker options (one <optgroup> per roadmap week) ----------
+export function topicOptions(topics, selectedId) {
+  const weeks = [...new Set(topics.map((t) => t.week))];
+  return weeks
+    .map((w) => `<optgroup label="Week ${w}">${topics
+      .filter((t) => t.week === w)
+      .map((t) => `<option value="${t.id}" ${t.id === selectedId ? 'selected' : ''}>${esc(t.title)}${t.done ? ' (done)' : ''}</option>`)
+      .join('')}</optgroup>`)
+    .join('');
+}
+
 // ---------- empty state ----------
 export function emptyState({ iconName = 'info', title, text = '', action = '' }) {
   return `<div class="empty">

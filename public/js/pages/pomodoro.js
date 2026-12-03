@@ -4,7 +4,7 @@ import { getActivePath } from '../progress.js';
 import { getSetting, setSetting, POMODORO_LIMITS } from '../settings.js';
 import { subscribe, toggle, skip, reset, setTopic, getTimer } from '../timer.js';
 import { icon } from '../icons.js';
-import { esc, ring, setRing, formatClock, formatMinutes, dateKey, emptyState, toast, checkNumberField, $ } from '../ui.js';
+import { esc, ring, setRing, formatClock, formatMinutes, dateKey, emptyState, toast, checkNumberField, topicOptions, $ } from '../ui.js';
 
 // Quick presets: [label, focus, short break, long break]
 const PRESETS = [
@@ -20,12 +20,6 @@ export async function render(root) {
   const topics = active ? (await getAllByIndex('topics', 'pathId', active.id)).sort((a, b) => a.week - b.week || a.order - b.order) : [];
   const t = getTimer();
   const prefs = await getSetting('pomodoro');
-
-  // Topic picker grouped by week.
-  const weeks = [...new Set(topics.map((x) => x.week))];
-  const topicOptions = weeks
-    .map((w) => `<optgroup label="Week ${w}">${topics.filter((x) => x.week === w).map((x) => `<option value="${x.id}" ${x.id === t.topicId ? 'selected' : ''}>${esc(x.title)}${x.done ? ' (done)' : ''}</option>`).join('')}</optgroup>`)
-    .join('');
 
   root.innerHTML = `<div class="page">
     <header class="page-header">
@@ -44,7 +38,7 @@ export async function render(root) {
         <div class="field pomo-topic-field">
           <label class="label" for="pomo-topic">Studying</label>
           ${topics.length
-            ? `<select class="select" id="pomo-topic"><option value="">No topic (free study)</option>${topicOptions}</select>`
+            ? `<select class="select" id="pomo-topic"><option value="">No topic (free study)</option>${topicOptions(topics, t.topicId)}</select>`
             : `<p class="small muted">Create a roadmap to link sessions to topics. <a href="#/roadmap">Go to Roadmap</a></p>`}
         </div>
         <p class="xs muted"><span class="kbd">Space</span> start or pause · <span class="kbd">S</span> skip</p>
