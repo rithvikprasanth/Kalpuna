@@ -7,7 +7,7 @@
 **A free, private, AI-powered study planner.**<br>
 Turn a goal into a week-by-week roadmap, then study it with focus timers, your own PDFs and an AI study buddy, with progress you can trust.
 
-[**Open the live app**](https://learnpath-fawn.vercel.app) · [API reference](API.md) · [Contributing](CONTRIBUTING.md)
+[**Open the live app**](https://learnpath-app.vercel.app) · [API reference](API.md) · [Contributing](CONTRIBUTING.md)
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-005bb5)
 ![No build step](https://img.shields.io/badge/build-none-136a29)

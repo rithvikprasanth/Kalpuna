@@ -25,7 +25,7 @@
     "type": "git",
     "url": "git+https://github.com/rithvikprasanth/LearnPath.git"
   },
-  "homepage": "https://learnpath-fawn.vercel.app",
+  "homepage": "https://learnpath-app.vercel.app",
   "keywords": [
     "study-planner",
     "education",
