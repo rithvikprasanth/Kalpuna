@@ -39,11 +39,11 @@ export async function render(root, { query }) {
 
   root.innerHTML = `<div class="page">
     ${header()}
-    <div class="roadmap-layout">
-      <aside class="stack-sm" aria-label="Your roadmaps">
+    <div class="roadmap-layout${paths.length === 1 ? ' is-single' : ''}">
+      ${paths.length === 1 ? '' : `<aside class="stack-sm" aria-label="Your roadmaps">
         <h2 class="small muted strong">Your roadmaps</h2>
         <div class="path-list">${paths.map((p) => pathItem(p, p.id === path.id)).join('')}</div>
-      </aside>
+      </aside>`}
 
       <section class="stack" aria-labelledby="path-title">
         <div class="card stack">

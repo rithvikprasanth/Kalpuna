@@ -12,7 +12,7 @@ function token(name) {
  * Single-series bar chart (thin bars, rounded ends, quiet grid, hover tooltip).
  * Returns the Chart instance (call .destroy() when leaving the page).
  */
-export function barChart(canvas, labels, values, { unit = 'h', unitName = 'hours', label = 'Focus hours' } = {}) {
+export function barChart(canvas, labels, values, { unit = 'h', unitName = 'hours', label = 'Focus hours', today = -1 } = {}) {
   if (!window.Chart) {
     canvas.replaceWith(Object.assign(document.createElement('p'), { className: 'small muted', textContent: 'Chart could not load.' }));
     return null;
@@ -32,7 +32,7 @@ export function barChart(canvas, labels, values, { unit = 'h', unitName = 'hours
         {
           label,
           data: values,
-          backgroundColor: token('--brand'),
+          backgroundColor: values.map((_, i) => token(i === today ? '--brand' : '--text-muted')), // today in blue, other days grey
           hoverBackgroundColor: token('--brand-hover'),
           borderRadius: { topLeft: 4, topRight: 4 },
           borderSkipped: 'bottom',

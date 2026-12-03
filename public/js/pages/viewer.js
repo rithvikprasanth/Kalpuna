@@ -67,6 +67,7 @@ export async function render(root, { param, query }) {
         <span class="toolbar-sep"></span>
         <span class="dwell-indicator" id="v-dwell" aria-live="polite"></span>
         <span class="badge badge-accent" id="v-pct">0%</span>
+        <button class="btn btn-secondary btn-sm buddy-jump" id="v-jump" type="button">${icon('sparkles')}Study Buddy</button>
       </div>
       <div class="viewer-canvas-wrap" id="v-wrap">
         <canvas id="v-canvas" aria-label="PDF page"></canvas>
@@ -351,6 +352,11 @@ export async function render(root, { param, query }) {
   els.map.addEventListener('click', (e) => {
     const cell = e.target.closest('[data-page]');
     if (cell) showPage(Number(cell.dataset.page));
+  });
+  $('#v-jump', view).addEventListener('click', () => { // phones: the panel sits below the page; centre it so the bottom bar can't cover it
+    const btn = $('#v-explain', view);
+    btn.scrollIntoView({ block: 'center' });
+    btn.focus({ preventScroll: true });
   });
   $('#v-explain', view).addEventListener('click', (e) => runExplain(e.currentTarget));
   $('#v-quiz', view).addEventListener('click', (e) => runQuiz(e.currentTarget));

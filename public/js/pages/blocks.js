@@ -83,7 +83,7 @@ export async function render(root, { query }) {
   });
 
   const labels = weekDays.map((d) => d.toLocaleDateString([], { weekday: 'short' }));
-  const draw = () => (weekMinutes ? barChart($('#blocks-chart', page), labels, focus.values, { ...focus, label: 'Focus time' }) : null);
+  const draw = () => (weekMinutes ? barChart($('#blocks-chart', page), labels, focus.values, { ...focus, today: weekDays.findIndex((d) => d.toDateString() === new Date().toDateString()), label: 'Focus time' }) : null);
   let chart = draw();
   const onTheme = () => {
     chart?.destroy();

@@ -1,8 +1,7 @@
 // Dashboard: overall progress, focus stats, streak, per-week and per-material progress,
-// weekly focus chart, upcoming focus blocks, quiz average and AI requests left.
+// weekly focus chart, upcoming focus blocks and quiz average.
 import { getAll, getAllByIndex, get } from '../db.js';
 import { getActivePath, pathProgress } from '../progress.js';
-import { aiRequestsLeft, DAILY_LIMIT, hasOwnKey } from '../ai-client.js';
 import { barChart, focusMinutesByDay, focusUnit, focusEmptyState, startOfWeek, addDays } from '../charts.js';
 import { icon } from '../icons.js';
 import { esc, ring, progressBar, emptyState, formatMinutes, dateKey, clampPct, skeleton, $ } from '../ui.js';
@@ -22,7 +21,6 @@ export async function render(root) {
   const streak = await studyStreak(byDay);
   const quizzes = await getAll('quiz_attempts');
   const quizAvg = quizzes.length ? (quizzes.reduce((s, q) => s + q.score / q.total, 0) / quizzes.length) * 100 : null;
-  const aiLeft = await aiRequestsLeft();
   const upcoming = await upcomingBlocks();
 
   // [icon, label, short label (used when the cards are narrow), value, small line under the value]
@@ -31,7 +29,6 @@ export async function render(root) {
     ['timer', 'Focus this week', 'This week', formatMinutes(weekMinutes), 'Monday to Sunday'],
     ['flame', 'Study streak', 'Streak', `${streak} ${streak === 1 ? 'day' : 'days'}`, streak ? 'Days in a row with study' : 'Study today to start one'],
     ['quiz', 'Quiz average', 'Quiz avg', quizAvg === null ? 'n/a' : `${Math.round(quizAvg)}%`, `${quizzes.length} quiz${quizzes.length === 1 ? '' : 'zes'} taken`],
-    ['info', 'AI requests left', 'AI left', hasOwnKey() ? 'Own key' : `${aiLeft} / ${DAILY_LIMIT}`, hasOwnKey() ? 'No daily limit here' : 'Resets every day'],
     ['file', 'Pages read', 'Pages read', String(prog ? await pagesRead(prog.materials) : 0), prog ? `${prog.materials.length} PDF${prog.materials.length === 1 ? '' : 's'} in this roadmap` : 'Upload PDFs to track'],
   ];
 
@@ -90,7 +87,7 @@ export async function render(root) {
 
   const page = root.firstElementChild;
   const labels = weekDays.map((d) => d.toLocaleDateString([], { weekday: 'short' }));
-  const draw = () => (weekMinutes ? barChart($('#dash-chart', page), labels, focus.values, { ...focus, label: 'Focus time this week' }) : null);
+  const draw = () => (weekMinutes ? barChart($('#dash-chart', page), labels, focus.values, { ...focus, today: weekDays.findIndex((d) => d.toDateString() === new Date().toDateString()), label: 'Focus time this week' }) : null);
   let chart = draw();
 
   // Redraw the chart in the new colors when the theme changes.

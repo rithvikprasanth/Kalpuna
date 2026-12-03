@@ -113,14 +113,13 @@ export async function render(root) {
   // Pomodoro durations
   const form = $('#pomo-form', page);
   const checkPomo = (key, opts) => checkNumberField(form.elements[key], $(`#pf-${key}-error`, form), POMODORO_LIMITS[key], opts);
-  // Live summary under the boxes: shows exactly what the boxes say right now, and whether it is saved.
+  // Live badge under the boxes: whether what they say right now is saved.
   const summary = $('#pomo-summary', form);
   let saved = { ...pomo };
   function updateSummary() {
     const v = Object.fromEntries(Object.keys(POMODORO_LIMITS).map((k) => [k, form.elements[k].value.trim() || '?']));
     const isSaved = Object.keys(POMODORO_LIMITS).every((k) => String(saved[k]) === v[k]);
-    summary.innerHTML = `<strong>${esc(v.focus)} min</strong> focus · <strong>${esc(v.short)} min</strong> short break · <strong>${esc(v.long)} min</strong> long break · long break after <strong>${esc(v.cyclesBeforeLong)}</strong>
-      <span class="badge ${isSaved ? 'badge-success' : 'badge-warning'}">${isSaved ? 'Saved' : 'Not saved yet'}</span>`;
+    summary.innerHTML = `<span class="badge ${isSaved ? 'badge-success' : 'badge-warning'}">${isSaved ? 'Saved' : 'Not saved yet'}</span>`;
   }
   updateSummary();
   Object.keys(POMODORO_LIMITS).forEach((key) => form.elements[key].addEventListener('input', () => {
