@@ -78,9 +78,9 @@
   --radius-full: 999px;
 
   /* Shadows: cards get at most one soft shadow */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.03);
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px -12px rgba(16, 24, 40, 0.12);
   --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
-  --shadow: 0 1px 3px rgba(16, 24, 40, 0.08), 0 4px 12px rgba(16, 24, 40, 0.05);
+  --shadow: 0 2px 4px rgba(16, 24, 40, 0.05), 0 16px 32px -12px rgba(16, 24, 40, 0.18);
   --shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.18);
 
   /* Glass: ONLY for the phone tab bar and modals */
@@ -113,14 +113,14 @@
 }
 
 :root[data-theme='dark'] {
-  --bg: #000000;
-  --surface: #1c1c1e;
-  --surface-2: #2c2c2e;
+  --bg: #111113;          /* deep grey, not pure black: less glare at night */
+  --surface: #1d1d20;
+  --surface-2: #2a2a2e;
   --fill: rgba(118, 118, 128, 0.24);
   --border: rgba(84, 84, 88, 0.45);
   --border-strong: rgba(235, 235, 245, 0.3);
-  --text: #f5f5f7;
-  --text-muted: #98989f;
+  --text: #ececf0;
+  --text-muted: #a1a1a8;
   --brand: #409cff;
   --brand-hover: #6cb2ff;
   --on-brand: #000000;
@@ -133,9 +133,9 @@
   --on-danger: #000000;
   --warning: #ffd60a;
   --overlay: rgba(0, 0, 0, 0.6);
-  --shadow-card: none;
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.25);
+  --shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 16px 32px -12px rgba(0, 0, 0, 0.7);
   --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
   --glass-border: rgba(255, 255, 255, 0.1);
   color-scheme: dark;
@@ -297,8 +297,8 @@ svg { flex-shrink: 0; }
 .card-tight { padding: var(--space-4); }
 .card-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
 .card-header h2, .card-header h3 { font-size: var(--text-base); font-weight: 600; }
-.card-interactive { transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease); }
-.card-interactive:hover { border-color: var(--border-strong); box-shadow: var(--shadow); }
+.card-interactive { transition: border-color var(--fast) var(--ease), box-shadow var(--normal) var(--ease), transform var(--normal) var(--ease); }
+.card-interactive:hover { border-color: var(--border-strong); box-shadow: var(--shadow); transform: translateY(-2px); }
 
 /* Stat card */
 .stat { display: flex; flex-direction: column; gap: var(--space-1); }
@@ -656,7 +656,40 @@ svg { flex-shrink: 0; }
 :root.font-readable body { letter-spacing: 0.02em; word-spacing: 0.06em; }
 :root.text-large { font-size: 112.5%; }
 
-/* ---------- 8. Motion: respect reduced motion ---------- */
+/* ---------- 8. Motion ----------
+   Page changes (router.js adds the classes):
+   - .is-leaving: the old page fades out quickly (120ms).
+   - .is-entering: the new page's header and cards rise in one after another (--i = their order),
+     progress bars grow from the left and rings draw themselves. Only on a real page change,
+     never when a page just redraws its own data. All of it is off for "reduce motion". */
+.main { transition: opacity 120ms ease-out; }
+.main.is-leaving { opacity: 0; }
+.main.is-entering :is(.page-header, .card, .week, .empty, .viewer-main, .viewer-side, .toolbar-row) {
+  animation: rise-in 460ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+.main.is-entering .progress-fill {
+  transform-origin: left center;
+  animation: bar-grow 700ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 45ms + 120ms);
+}
+.main.is-entering .ring-fill { animation: ring-draw 900ms var(--ease) both; animation-delay: 150ms; }
+.main.is-entering .week .card { animation: none; } /* the week (with its marker) rises as one piece */
+@keyframes rise-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes bar-grow { from { transform: scaleX(0); } }
+@keyframes ring-draw { from { stroke-dashoffset: var(--ring-c); } }
+
+/* Touch: no grey flash on tap, no tap delay, and a gentle press-in on things you tap */
+html { -webkit-tap-highlight-color: transparent; }
+a, button, label, summary { touch-action: manipulation; }
+.nav-link, .path-item, .block, .page-cell, .quiz-option {
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease), border-color var(--fast) var(--ease),
+    transform var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+.nav-link:active, .path-item:active, .block:active, .page-cell:active,
+.quiz-option:active:not(:disabled), .card-interactive:active { transform: scale(0.97); }
+
+/* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
@@ -776,7 +809,9 @@ h2 { letter-spacing: -0.02em; }
   .sidebar, .modal, .toast, .nav, .sidebar::before { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .btn:active:not(:disabled) { transform: none; }
+  .btn:active:not(:disabled), .card-interactive:hover, .card-interactive:active, .nav-link:active,
+  .path-item:active, .block:active, .page-cell:active, .quiz-option:active { transform: none; }
+  .main.is-leaving { opacity: 1; }
 }
 
 /* ---------- 10. Theme switch: the new theme spreads out from the click ----------

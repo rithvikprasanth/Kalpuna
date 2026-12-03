@@ -188,7 +188,7 @@ export function ring({ size = 200, stroke = 14, percent = 0, center = '', classN
     <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
       <circle class="ring-track" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}"/>
       <circle class="ring-fill" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}"
-        stroke-dasharray="${c}" stroke-dashoffset="${offset}" data-c="${c}"/>
+        stroke-dasharray="${c}" stroke-dashoffset="${offset}" data-c="${c}" style="--ring-c:${c}"/>
     </svg>
     <div class="ring-center">${center}</div>
   </div>`;
