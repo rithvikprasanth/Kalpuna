@@ -3,7 +3,7 @@
 import { getAll, put, del, get, getAllByIndex, uid } from '../db.js';
 import { getActivePath } from '../progress.js';
 import { startFocusFor } from '../timer.js';
-import { barChart, focusMinutesByDay, startOfWeek, addDays } from '../charts.js';
+import { barChart, focusMinutesByDay, focusUnit, focusEmptyState, startOfWeek, addDays } from '../charts.js';
 import { navigate, refresh } from '../router.js';
 import { icon } from '../icons.js';
 import { esc, openModal, confirmModal, toast, emptyState, dateKey, formatMinutes, $ } from '../ui.js';
@@ -29,6 +29,9 @@ export async function render(root, { query }) {
   const doneMin = visible.filter((b) => b.status === 'done').reduce((s, b) => s + b.duration, 0);
   const byDay = await focusMinutesByDay();
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+  const dayMinutes = weekDays.map((d) => byDay[dateKey(d)] || 0);
+  const weekMinutes = dayMinutes.reduce((sum, m) => sum + m, 0);
+  const focus = focusUnit(dayMinutes); // chart axis and the minutes/hours note use the same unit
 
   const step = view === 'week' ? 7 : 1;
   const rangeLabel = view === 'week'
@@ -60,9 +63,9 @@ export async function render(root, { query }) {
     <div class="stack-lg">
       ${view === 'week' ? weekView(days, visible, topicTitle) : dayView(visible, topicTitle)}
       <section class="card">
-        <div class="card-header"><h2>Focus hours (week of ${esc(weekStart.toLocaleDateString([], { day: 'numeric', month: 'short' }))})</h2>
-          <span class="xs muted">From completed Pomodoro sessions</span></div>
-        <div class="chart-box"><canvas id="blocks-chart"></canvas></div>
+        <div class="card-header"><h2>Focus time (week of ${esc(weekStart.toLocaleDateString([], { day: 'numeric', month: 'short' }))})</h2>
+          <span class="xs muted">${weekMinutes ? `${focus.format(weekMinutes)} from completed Pomodoro sessions` : 'From completed Pomodoro sessions'}</span></div>
+        ${weekMinutes ? '<div class="chart-box"><canvas id="blocks-chart"></canvas></div>' : focusEmptyState()}
       </section>
     </div>
   </div>`;
@@ -80,11 +83,11 @@ export async function render(root, { query }) {
   });
 
   const labels = weekDays.map((d) => d.toLocaleDateString([], { weekday: 'short' }));
-  const values = weekDays.map((d) => Math.round(((byDay[dateKey(d)] || 0) / 60) * 10) / 10);
-  let chart = barChart($('#blocks-chart', page), labels, values, { unit: 'h', label: 'Focus hours' });
+  const draw = () => (weekMinutes ? barChart($('#blocks-chart', page), labels, focus.values, { ...focus, label: 'Focus time' }) : null);
+  let chart = draw();
   const onTheme = () => {
     chart?.destroy();
-    chart = barChart($('#blocks-chart', page), labels, values, { unit: 'h', label: 'Focus hours' });
+    chart = draw();
   };
   window.addEventListener('theme-changed', onTheme);
   return () => {

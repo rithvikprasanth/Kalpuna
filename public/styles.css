@@ -267,7 +267,19 @@ svg { flex-shrink: 0; }
 
 /* Stat card */
 .stat { display: flex; flex-direction: column; gap: var(--space-1); }
-.stat-label { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--text-muted); font-weight: 500; }
+.stat-label { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--text-muted); font-weight: 500; min-width: 0; }
+/* One line only, so every number in a row starts at the same height. The full label is in title=. */
+.stat-label-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat-label-text .label-short { display: none; }
+/* Just above the tablet breakpoint the full sidebar leaves the cards narrowest: use short labels there. */
+@media (min-width: 1025px) and (max-width: 1199px) {
+  .stat-label-text .label-full { display: none; }
+  .stat-label-text .label-short { display: inline; }
+  .dash-hero .stat-value { font-size: var(--text-xl); white-space: nowrap; } /* "4 h 35 min" stays on one line */
+}
+@media (min-width: 1025px) and (max-width: 1079px) {
+  .dash-hero .stat-value { font-size: var(--text-lg); }
+}
 .stat-label svg { width: 18px; height: 18px; color: var(--accent); }
 .stat-value { font-size: var(--text-2xl); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .stat-sub { font-size: var(--text-xs); color: var(--text-muted); }
@@ -630,8 +642,8 @@ svg { flex-shrink: 0; }
 /* Light theme base colour (neutral grey) */
 :root:not([data-theme='dark']) { --bg: #f2f2f5; }
 :root {
-  /* Type: SF on Apple devices, Inter elsewhere */
-  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  /* Type: --font is NOT overridden here, so the self-hosted Inter from section 2 is used
+     on every device (before, Apple and Windows users each saw a different system font). */
   /* Apple blue (the darker "link" blue passes AA with white text) */
   --accent: #005bb5;
   --accent-hover: #004a96;

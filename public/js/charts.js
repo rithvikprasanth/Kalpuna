@@ -1,7 +1,8 @@
 // charts.js: one helper for every chart (chart.js from /vendor, loaded as window.Chart).
 // Colors come from the CSS tokens so charts follow the light/dark theme.
-import { dateKey } from './ui.js';
+import { dateKey, emptyState } from './ui.js';
 import { getAll } from './db.js';
+import { icon } from './icons.js';
 
 function token(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -11,7 +12,7 @@ function token(name) {
  * Single-series bar chart (thin bars, rounded ends, quiet grid, hover tooltip).
  * Returns the Chart instance (call .destroy() when leaving the page).
  */
-export function barChart(canvas, labels, values, { unit = 'h', label = 'Focus hours' } = {}) {
+export function barChart(canvas, labels, values, { unit = 'h', unitName = 'hours', label = 'Focus hours' } = {}) {
   if (!window.Chart) {
     canvas.replaceWith(Object.assign(document.createElement('p'), { className: 'small muted', textContent: 'Chart could not load.' }));
     return null;
@@ -22,6 +23,7 @@ export function barChart(canvas, labels, values, { unit = 'h', label = 'Focus ho
 
   const text = token('--text-muted');
   const grid = token('--border');
+  const font = { family: token('--font') }; // follows the "easy-to-read font" setting too
   return new window.Chart(canvas, {
     type: 'bar',
     data: {
@@ -56,15 +58,40 @@ export function barChart(canvas, labels, values, { unit = 'h', label = 'Focus ho
         },
       },
       scales: {
-        x: { grid: { display: false }, border: { color: grid }, ticks: { color: text, font: { family: 'Inter' } } },
+        x: { grid: { display: false }, border: { color: grid }, ticks: { color: text, font } },
         y: {
           beginAtZero: true,
           grid: { color: grid },
           border: { display: false },
-          ticks: { color: text, font: { family: 'Inter' }, precision: 1, maxTicksLimit: 5 },
+          // The axis names its unit, so "25" can't be read as hours when it means minutes.
+          title: { display: true, text: unitName, color: text, font },
+          ticks: { color: text, font, precision: unit === 'h' ? 1 : 0, maxTicksLimit: 5 },
         },
       },
     },
+  });
+}
+
+// Pick one unit for a focus chart and its badge: minutes normally, hours once any day
+// reaches 2 hours (so the axis never shows long numbers like 240).
+export function focusUnit(minutesPerDay) {
+  const hours = Math.max(0, ...minutesPerDay) >= 120;
+  const toUnit = (min) => (hours ? Math.round((min / 60) * 10) / 10 : Math.round(min));
+  return {
+    unit: hours ? 'h' : 'min',
+    unitName: hours ? 'hours' : 'minutes',
+    values: minutesPerDay.map(toUnit),
+    format: (min) => `${toUnit(min)} ${hours ? 'h' : 'min'}`,
+  };
+}
+
+// Shown instead of empty chart axes when there is no focus time yet.
+export function focusEmptyState() {
+  return emptyState({
+    iconName: 'timer',
+    title: 'No focus time yet',
+    text: 'Your focus time will show up here.',
+    action: `<a class="btn btn-secondary btn-sm" href="#/pomodoro">${icon('play')}Start focusing</a>`,
   });
 }
 

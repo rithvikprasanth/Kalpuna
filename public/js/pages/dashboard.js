@@ -3,7 +3,7 @@
 import { getAll, getAllByIndex, get } from '../db.js';
 import { getActivePath, pathProgress } from '../progress.js';
 import { aiRequestsLeft, DAILY_LIMIT, hasOwnKey } from '../ai-client.js';
-import { barChart, focusMinutesByDay, startOfWeek, addDays } from '../charts.js';
+import { barChart, focusMinutesByDay, focusUnit, focusEmptyState, startOfWeek, addDays } from '../charts.js';
 import { icon } from '../icons.js';
 import { esc, ring, progressBar, emptyState, formatMinutes, dateKey, clampPct, skeleton, $ } from '../ui.js';
 
@@ -16,20 +16,23 @@ export async function render(root) {
   const today = dateKey();
   const weekStart = startOfWeek();
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
-  const weekMinutes = weekDays.reduce((sum, d) => sum + (byDay[dateKey(d)] || 0), 0);
+  const dayMinutes = weekDays.map((d) => byDay[dateKey(d)] || 0);
+  const weekMinutes = dayMinutes.reduce((sum, m) => sum + m, 0);
+  const focus = focusUnit(dayMinutes); // the chart axis and its badge use the same unit
   const streak = await studyStreak(byDay);
   const quizzes = await getAll('quiz_attempts');
   const quizAvg = quizzes.length ? (quizzes.reduce((s, q) => s + q.score / q.total, 0) / quizzes.length) * 100 : null;
   const aiLeft = await aiRequestsLeft();
   const upcoming = await upcomingBlocks();
 
+  // [icon, label, short label (used when the cards are narrow), value, small line under the value]
   const stats = [
-    ['clock', 'Focus today', formatMinutes(byDay[today] || 0), 'From Pomodoro sessions'],
-    ['timer', 'Focus this week', formatMinutes(weekMinutes), 'Monday to Sunday'],
-    ['flame', 'Study streak', `${streak} ${streak === 1 ? 'day' : 'days'}`, streak ? 'Keep it going!' : 'Study today to start one'],
-    ['quiz', 'Quiz average', quizAvg === null ? 'n/a' : `${Math.round(quizAvg)}%`, `${quizzes.length} quiz${quizzes.length === 1 ? '' : 'zes'} taken`],
-    ['sparkles', 'AI requests left', hasOwnKey() ? 'Own key' : `${aiLeft} / ${DAILY_LIMIT}`, hasOwnKey() ? 'No daily limit here' : 'Resets every day'],
-    ['file', 'Pages read', String(prog ? await pagesRead(prog.materials) : 0), prog ? `${prog.materials.length} PDF${prog.materials.length === 1 ? '' : 's'} in this roadmap` : 'Upload PDFs to track'],
+    ['clock', 'Focus today', 'Today', formatMinutes(byDay[today] || 0), 'From Pomodoro sessions'],
+    ['timer', 'Focus this week', 'This week', formatMinutes(weekMinutes), 'Monday to Sunday'],
+    ['flame', 'Study streak', 'Streak', `${streak} ${streak === 1 ? 'day' : 'days'}`, streak ? 'Keep it going!' : 'Study today to start one'],
+    ['quiz', 'Quiz average', 'Quiz avg', quizAvg === null ? 'n/a' : `${Math.round(quizAvg)}%`, `${quizzes.length} quiz${quizzes.length === 1 ? '' : 'zes'} taken`],
+    ['sparkles', 'AI requests left', 'AI left', hasOwnKey() ? 'Own key' : `${aiLeft} / ${DAILY_LIMIT}`, hasOwnKey() ? 'No daily limit here' : 'Resets every day'],
+    ['file', 'Pages read', 'Pages read', String(prog ? await pagesRead(prog.materials) : 0), prog ? `${prog.materials.length} PDF${prog.materials.length === 1 ? '' : 's'} in this roadmap` : 'Upload PDFs to track'],
   ];
 
   root.innerHTML = `<div class="page">
@@ -43,8 +46,8 @@ export async function render(root) {
             : `<a class="btn btn-primary btn-sm" href="#/roadmap">${icon('plus')}Create a roadmap</a>`}
         </section>
         <div class="grid-3">
-          ${stats.map(([ic, label, value, sub]) => `<div class="card card-tight stat">
-            <span class="stat-label">${icon(ic, ic === 'flame' && streak ? 'streak-flame' : '')}${label}</span>
+          ${stats.map(([ic, label, short, value, sub]) => `<div class="card card-tight stat">
+            <span class="stat-label">${icon(ic, ic === 'flame' && streak ? 'streak-flame' : '')}<span class="stat-label-text" title="${label}"><span class="label-full">${label}</span><span class="label-short">${short}</span></span></span>
             <span class="stat-value">${esc(value)}</span>
             <span class="stat-sub">${esc(sub)}</span>
           </div>`).join('')}
@@ -59,8 +62,8 @@ export async function render(root) {
             : emptyState({ iconName: 'map', title: 'No roadmap yet', text: 'Create a roadmap to see your weekly progress here.' })}
         </section>
         <section class="card">
-          <div class="card-header"><h2>Focus hours this week</h2><span class="badge badge-accent">${formatMinutes(weekMinutes)}</span></div>
-          <div class="chart-box"><canvas id="dash-chart"></canvas></div>
+          <div class="card-header"><h2>Focus time this week</h2>${weekMinutes ? `<span class="badge badge-accent">${focus.format(weekMinutes)}</span>` : ''}</div>
+          ${weekMinutes ? '<div class="chart-box"><canvas id="dash-chart"></canvas></div>' : focusEmptyState()}
         </section>
       </div>
 
@@ -87,13 +90,13 @@ export async function render(root) {
 
   const page = root.firstElementChild;
   const labels = weekDays.map((d) => d.toLocaleDateString([], { weekday: 'short' }));
-  const values = weekDays.map((d) => Math.round(((byDay[dateKey(d)] || 0) / 60) * 10) / 10);
-  let chart = barChart($('#dash-chart', page), labels, values, { unit: 'h', label: 'Focus hours this week' });
+  const draw = () => (weekMinutes ? barChart($('#dash-chart', page), labels, focus.values, { ...focus, label: 'Focus time this week' }) : null);
+  let chart = draw();
 
   // Redraw the chart in the new colors when the theme changes.
   const onTheme = () => {
     chart?.destroy();
-    chart = barChart($('#dash-chart', page), labels, values, { unit: 'h', label: 'Focus hours this week' });
+    chart = draw();
   };
   window.addEventListener('theme-changed', onTheme);
   return () => {
