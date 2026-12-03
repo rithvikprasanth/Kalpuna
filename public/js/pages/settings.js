@@ -60,7 +60,7 @@ export async function render(root) {
         </section>
 
         <section class="card" aria-labelledby="s-ai">
-          <div class="card-header"><h2 id="s-ai">AI language</h2><span class="badge" id="s-ai-left">${icon('sparkles')}${aiLeft} / ${DAILY_LIMIT} left today</span></div>
+          <div class="card-header"><h2 id="s-ai">AI language</h2><span class="badge" id="s-ai-left">${aiLeft} / ${DAILY_LIMIT} left today</span></div>
           <div class="field">
             <label class="label" for="s-language">Study Buddy explanations and quizzes in</label>
             <select class="select" id="s-language">${LANGUAGE_OPTIONS.map(([v, l]) => `<option value="${v}" ${v === language ? 'selected' : ''}>${l}</option>`).join('')}</select>
@@ -193,7 +193,7 @@ export async function render(root) {
   const showUsage = async () => {
     const left = await aiRequestsLeft();
     $('#s-ai-used', page).textContent = `${DAILY_LIMIT - left} of ${DAILY_LIMIT} used.`;
-    $('#s-ai-left', page).innerHTML = `${icon('sparkles')}${left} / ${DAILY_LIMIT} left today`;
+    $('#s-ai-left', page).textContent = `${left} / ${DAILY_LIMIT} left today`;
   };
   showUsage();
   $('#s-ai-reset', page).addEventListener('click', async () => {

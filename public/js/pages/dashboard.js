@@ -25,15 +25,14 @@ export async function render(root) {
   const aiLeft = await aiRequestsLeft();
   const upcoming = await upcomingBlocks();
 
-  // [icon, label, short label (used when the cards are narrow), value, small line under the value, chip colour]
-  // The colour only goes on the small icon chip, never on the number (see .icon-chip in styles.css).
+  // [icon, label, short label (used when the cards are narrow), value, small line under the value]
   const stats = [
-    ['clock', 'Focus today', 'Today', formatMinutes(byDay[today] || 0), 'From Pomodoro sessions', 'brand'],
-    ['timer', 'Focus this week', 'This week', formatMinutes(weekMinutes), 'Monday to Sunday', 'brand'],
-    ['flame', 'Study streak', 'Streak', `${streak} ${streak === 1 ? 'day' : 'days'}`, streak ? 'Keep it going!' : 'Study today to start one', 'streak'],
-    ['quiz', 'Quiz average', 'Quiz avg', quizAvg === null ? 'n/a' : `${Math.round(quizAvg)}%`, `${quizzes.length} quiz${quizzes.length === 1 ? '' : 'zes'} taken`, 'quiz'],
-    ['sparkles', 'AI requests left', 'AI left', hasOwnKey() ? 'Own key' : `${aiLeft} / ${DAILY_LIMIT}`, hasOwnKey() ? 'No daily limit here' : 'Resets every day', 'ai'],
-    ['file', 'Pages read', 'Pages read', String(prog ? await pagesRead(prog.materials) : 0), prog ? `${prog.materials.length} PDF${prog.materials.length === 1 ? '' : 's'} in this roadmap` : 'Upload PDFs to track', 'done'],
+    ['clock', 'Focus today', 'Today', formatMinutes(byDay[today] || 0), 'From Pomodoro sessions'],
+    ['timer', 'Focus this week', 'This week', formatMinutes(weekMinutes), 'Monday to Sunday'],
+    ['flame', 'Study streak', 'Streak', `${streak} ${streak === 1 ? 'day' : 'days'}`, streak ? 'Days in a row with study' : 'Study today to start one'],
+    ['quiz', 'Quiz average', 'Quiz avg', quizAvg === null ? 'n/a' : `${Math.round(quizAvg)}%`, `${quizzes.length} quiz${quizzes.length === 1 ? '' : 'zes'} taken`],
+    ['info', 'AI requests left', 'AI left', hasOwnKey() ? 'Own key' : `${aiLeft} / ${DAILY_LIMIT}`, hasOwnKey() ? 'No daily limit here' : 'Resets every day'],
+    ['file', 'Pages read', 'Pages read', String(prog ? await pagesRead(prog.materials) : 0), prog ? `${prog.materials.length} PDF${prog.materials.length === 1 ? '' : 's'} in this roadmap` : 'Upload PDFs to track'],
   ];
 
   root.innerHTML = `<div class="page">
@@ -47,8 +46,8 @@ export async function render(root) {
             : `<a class="btn btn-primary btn-sm" href="#/roadmap">${icon('plus')}Create a roadmap</a>`}
         </section>
         <div class="grid-3">
-          ${stats.map(([ic, label, short, value, sub, chip]) => `<div class="card card-tight stat">
-            <span class="stat-label"><span class="icon-chip chip-${chip}">${icon(ic)}</span><span class="stat-label-text" title="${label}"><span class="label-full">${label}</span><span class="label-short">${short}</span></span></span>
+          ${stats.map(([ic, label, short, value, sub]) => `<div class="card card-tight stat">
+            <span class="stat-label"><span class="icon-chip">${icon(ic)}</span><span class="stat-label-text" title="${label}"><span class="label-full">${label}</span><span class="label-short">${short}</span></span></span>
             <span class="stat-value">${esc(value)}</span>
             <span class="stat-sub">${esc(sub)}</span>
           </div>`).join('')}
@@ -107,10 +106,9 @@ export async function render(root) {
 }
 
 function header(path) {
-  const hour = new Date().getHours();
-  const hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const today = new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
   return `<header class="page-header">
-    <div><h1>${hello}</h1><p>${path ? `Active roadmap: ${esc(path.title)}` : 'Welcome to LearnPath. Start by creating a roadmap.'}</p></div>
+    <div><h1>${today}</h1><p>${path ? `Active roadmap: ${esc(path.title)}` : 'Welcome to LearnPath. Start by creating a roadmap.'}</p></div>
     <div class="page-actions">
       <a class="btn btn-secondary" href="#/materials">${icon('book')}Read</a>
       <a class="btn btn-primary" href="#/pomodoro">${icon('play')}Start focusing</a>

@@ -138,7 +138,7 @@ async function main() {
   window.addEventListener('pomodoro-phase-end', (e) => {
     const { finished, next, natural } = e.detail;
     if (!natural) return;
-    if (finished === 'focus') toast(`Great work! Focus session logged. Next: ${next === 'long' ? 'long break' : 'short break'}.`, 'success');
+    if (finished === 'focus') toast(`Focus session logged. Next: ${next === 'long' ? 'long break' : 'short break'}.`, 'success');
     else toast('Break is over. Ready for the next focus session?', 'info');
   });
 

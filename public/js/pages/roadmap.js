@@ -23,7 +23,7 @@ export async function render(root, { query }) {
         iconName: 'map',
         title: 'No roadmap yet',
         text: 'Tell LearnPath what you want to learn, your level and how much time you have. The AI builds a week-by-week plan for you.',
-        action: `<button class="btn btn-primary" data-new>${icon('sparkles')}Create my first roadmap</button>`,
+        action: `<button class="btn btn-primary" data-new>${icon('plus')}Create my first roadmap</button>`,
       })}</div>`;
     root.querySelector('[data-new]').addEventListener('click', openCreateForm);
     return;
@@ -52,7 +52,7 @@ export async function render(root, { query }) {
               <div class="row wrap">
                 <h2 id="path-title">${esc(path.title)}</h2>
                 ${path.active ? `<span class="badge badge-accent">${icon('target')}Active</span>` : ''}
-                ${path.source === 'sample' ? '<span class="badge badge-warning">Sample plan</span>' : `<span class="badge">${icon('sparkles')}AI plan</span>`}
+                ${path.source === 'sample' ? '<span class="badge badge-warning">Sample plan</span>' : '<span class="badge">AI plan</span>'}
               </div>
               <p class="small muted">${esc(path.goal)}. ${esc(cap(path.level))}, ${path.hoursPerWeek} h a week for ${weeks.length} weeks</p>
             </div>
@@ -266,7 +266,7 @@ async function submitForm(btn, el, modal) {
   const showWaiting = () => {
     const secs = Math.round((Date.now() - started) / 1000);
     const retryNote = attempt > 1 ? ` (the AI was busy, trying again: ${attempt} of ${MAX_TRIES})` : '';
-    status.innerHTML = `<div class="alert" role="status">${icon('sparkles')}<div><strong>Building your plan with free AI... ${secs}s</strong>${esc(retryNote)}<br>
+    status.innerHTML = `<div class="alert" role="status">${icon('clock')}<div><strong>Building your plan with free AI... ${secs}s</strong>${esc(retryNote)}<br>
       <span class="xs muted">This usually takes 10 to 40 seconds. Please keep this window open.</span></div></div>`;
   };
   showWaiting();
@@ -290,7 +290,7 @@ Number of weeks: ${details.weeks}`;
 
   if (result.ok) {
     const pathId = await savePlan(result.data, details);
-    toast(result.cached ? 'Roadmap ready (from cache).' : 'Your AI roadmap is ready!', 'success');
+    toast(result.cached ? 'Roadmap ready (from cache).' : 'Your roadmap is ready.', 'success');
     modal.close(true);
     navigate(`#/roadmap?path=${pathId}`);
     return false;

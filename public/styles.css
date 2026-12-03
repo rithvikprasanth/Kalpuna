@@ -38,11 +38,8 @@
   --on-brand: #ffffff;
 
   /* Semantic accents: used on icon chips, never on big numbers */
-  --streak: #c93400;
-  --quiz: #8944ab;
   --done: #1d7a35;   /* completed states: checked topics, finished weeks, 100% bars */
   --on-done: #ffffff;
-  --ai: #d30f45;
   --danger: #c20012;
   --on-danger: #ffffff;
   --warning: #a34a00;
@@ -58,9 +55,7 @@
 
   /* Fixed colours that do not change with the theme */
   --paper: #ffffff;        /* a PDF page and the switch knob are always white */
-  --logo-top: #4aa3ff;     /* logo tile gradient, same in both themes like an app icon */
-  --logo-mid: #0a6fe0;
-  --logo-bottom: #0050a8;
+  --logo-tile: #0a6fe0;    /* logo tile, same in both themes like an app icon */
   --logo-ink: #ffffff;
 
   /* Spacing scale (4 / 8 / 12 / 16 / 24 / 32) */
@@ -124,11 +119,8 @@
   --brand: #409cff;
   --brand-hover: #6cb2ff;
   --on-brand: #000000;
-  --streak: #ff9f0a;
-  --quiz: #bf5af2;
   --done: #30d158;
   --on-done: #000000;
-  --ai: #ff375f;
   --danger: #ff6961;
   --on-danger: #000000;
   --warning: #ffd60a;
@@ -203,7 +195,7 @@ svg { flex-shrink: 0; }
   width: 36px; height: 36px; border-radius: var(--radius);
   display: grid; place-items: center; background: var(--brand); color: var(--on-brand);
 }
-.brand-name { font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.01em; }
+.brand-name { font-size: var(--text-lg); font-weight: 600; letter-spacing: -0.01em; }
 .nav { display: flex; flex-direction: column; gap: var(--space-1); }
 .nav-link {
   display: flex; align-items: center; gap: var(--space-3);
@@ -315,7 +307,7 @@ svg { flex-shrink: 0; }
 @media (min-width: 1025px) and (max-width: 1079px) {
   .dash-hero .stat-value { font-size: var(--text-lg); }
 }
-.stat-value { font-size: var(--text-2xl); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.stat-value { font-size: var(--text-2xl); font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .stat-sub { font-size: var(--text-xs); color: var(--text-muted); }
 
 /* Form fields */
@@ -402,7 +394,7 @@ svg { flex-shrink: 0; }
 .ring-track { fill: none; stroke: var(--surface-2); }
 .ring-fill { fill: none; stroke: var(--brand); stroke-linecap: round; transition: stroke-dashoffset var(--normal) linear, stroke var(--normal) var(--ease); }
 .ring-center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
-.ring-value { font-size: var(--text-2xl); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.ring-value { font-size: var(--text-2xl); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 
 /* Modal (one reusable dialog) */
 .modal-backdrop {
@@ -517,7 +509,7 @@ svg { flex-shrink: 0; }
   position: absolute; left: calc(-1 * var(--space-6)); top: var(--space-4);
   width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
   background: var(--surface); border: 2px solid var(--border-strong);
-  font-size: var(--text-xs); font-weight: 700; color: var(--text-muted); overflow: hidden;
+  font-size: var(--text-xs); font-weight: 600; color: var(--text-muted); overflow: hidden;
 }
 /* The node "fills" from the bottom as topics complete (set --fill from JS: 0 to 100%) */
 .week-node::before {
@@ -547,7 +539,7 @@ svg { flex-shrink: 0; }
 /* Pomodoro */
 .pomo-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--space-5); align-items: start; }
 .pomo-main { display: flex; flex-direction: column; align-items: center; gap: var(--space-5); padding: var(--space-6); }
-.pomo-phase { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; font-size: var(--text-sm); text-transform: uppercase; letter-spacing: 0.06em; color: var(--phase-color, var(--brand)); }
+.pomo-phase { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; font-size: var(--text-sm); color: var(--phase-color, var(--brand)); }
 .pomo-ring .ring-fill { stroke: var(--phase-color, var(--brand)); }
 .pomo-ring .ring-value { font-size: var(--text-display); font-weight: 600; }
 .pomo-controls .btn-lg { min-width: 160px; }
@@ -565,8 +557,8 @@ svg { flex-shrink: 0; }
 .day-col { display: flex; flex-direction: column; gap: var(--space-2); min-height: 280px; padding: var(--space-2); border-radius: var(--radius); background: var(--surface-2); }
 .day-col.is-today { outline: 2px solid var(--brand); outline-offset: -2px; }
 .day-head { display: flex; flex-direction: column; padding: var(--space-1) var(--space-2); }
-.day-head .day-name { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 600; }
-.day-head .day-num { font-size: var(--text-lg); font-weight: 700; }
+.day-head .day-name { font-size: var(--text-xs); color: var(--text-muted); font-weight: 500; }
+.day-head .day-num { font-size: var(--text-lg); font-weight: 600; }
 .block {
   display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm); background: var(--surface); border-left: 3px solid var(--brand);
@@ -705,8 +697,7 @@ a, button, label, summary { touch-action: manipulation; }
    ===================================================================== */
 
 /* ---- 9a. Type: Apple "large title" and "headline" sizes, tight tracking ---- */
-body { letter-spacing: -0.011em; }
-h1 { font-size: 2.125rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.12; } /* 34px large title */
+h1 { font-size: 2.125rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; } /* 34px large title */
 h2 { letter-spacing: -0.02em; }
 .card-header h2, .card-header h3 { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.02em; } /* 17px headline */
 .page-header { margin-bottom: var(--space-6); }
@@ -714,7 +705,6 @@ h2 { letter-spacing: -0.02em; }
 .stat-value { font-weight: 600; letter-spacing: -0.035em; }
 .ring-value { letter-spacing: -0.04em; }
 .pomo-ring .ring-value { font-weight: 300; letter-spacing: -0.05em; }
-.label { letter-spacing: -0.005em; }
 
 /* ---- 9b. Cards: solid, roomy corners, a whisper of shadow ---- */
 .card, .week-card, .block-row, .path-item, .quiz-card { box-shadow: var(--shadow-card); }
@@ -751,12 +741,12 @@ h2 { letter-spacing: -0.02em; }
 /* Logo tile: an app-icon style squircle (same colours in both themes, like any app icon) */
 .brand-mark {
   position: relative; overflow: hidden; width: 38px; height: 38px; border-radius: 11px; color: var(--logo-ink);
-  background: linear-gradient(180deg, var(--logo-top) 0%, var(--logo-mid) 52%, var(--logo-bottom) 100%);
+  background: var(--logo-tile);
 }
 .brand-mark svg { width: 24px; height: 24px; position: relative; z-index: 1; }
 
 /* ---- 9e. Buttons: capsules. Secondary = iOS "tinted" button (soft blue fill, blue text) ---- */
-.btn { border-radius: var(--radius-full); letter-spacing: -0.005em; }
+.btn { border-radius: var(--radius-full); }
 .btn:active:not(:disabled) { transform: scale(0.97); }
 .btn-primary { box-shadow: none; }
 .btn-secondary { background: var(--brand-soft); color: var(--brand); border-color: transparent; }
@@ -788,18 +778,13 @@ h2 { letter-spacing: -0.02em; }
 .pomo-ring { --ring-color: var(--phase-color, var(--brand)); }
 .ring-track { stroke: color-mix(in srgb, var(--ring-color) 16%, transparent); }
 
-/* ---- 9h. Icon chips: the ONLY place the semantic accent colours appear on stat cards ---- */
+/* ---- 9h. Icon chips: quiet and neutral, so the numbers lead ---- */
 .icon-chip {
   width: 32px; height: 32px; border-radius: var(--radius-sm); flex-shrink: 0;
   display: grid; place-items: center;
-  background: color-mix(in srgb, var(--chip, var(--brand)) 14%, transparent); color: var(--chip, var(--brand));
+  background: var(--fill); color: var(--text-muted);
 }
 .icon-chip svg { width: 18px; height: 18px; }
-.chip-brand { --chip: var(--brand); }
-.chip-streak { --chip: var(--streak); }
-.chip-quiz { --chip: var(--quiz); }
-.chip-done { --chip: var(--done); }
-.chip-ai { --chip: var(--ai); }
 
 /* Thin, quiet scrollbars */
 * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text) 25%, transparent) transparent; }

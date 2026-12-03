@@ -91,7 +91,7 @@ export async function render(root, { param, query }) {
         </div>
         <p class="xs muted">Works on the current page. Answers in ${esc(languageName)} (change in Settings). Only this page's text is sent to the AI.</p>
         <div class="row">
-          <button class="btn btn-secondary btn-sm grow" id="v-explain">${icon('sparkles')}Explain simply</button>
+          <button class="btn btn-secondary btn-sm grow" id="v-explain">${icon('book')}Explain simply</button>
           <button class="btn btn-secondary btn-sm grow" id="v-quiz">${icon('quiz')}Quiz me</button>
         </div>
         <div id="v-buddy" class="buddy-output" aria-live="polite"></div>
@@ -171,7 +171,7 @@ export async function render(root, { param, query }) {
       await saveCurrent();
       renderMap();
       renderProgress();
-      if (completedCount() === total) toast('You have read every page of this PDF. Well done!', 'success');
+      if (completedCount() === total) toast('You have read every page of this PDF.', 'success');
     } else if (++saveCounter % 10 === 0) {
       await saveCurrent(); // save seconds every ~5 s
     }
@@ -299,7 +299,7 @@ export async function render(root, { param, query }) {
       });
       const explain = $('.quiz-explain', card);
       explain.hidden = false;
-      explain.textContent = `${oi === q.correct ? 'Correct!' : `Not quite. Answer: ${'ABCD'[q.correct]}.`} ${q.explanation || ''}`;
+      explain.textContent = `${oi === q.correct ? 'Correct.' : `Not quite. Answer: ${'ABCD'[q.correct]}.`} ${q.explanation || ''}`;
 
       if (answers.every((a) => a !== null)) {
         const score = answers.filter((a, i) => a === questions[i].correct).length;
