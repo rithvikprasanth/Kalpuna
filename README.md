@@ -7,7 +7,7 @@
 **A free, private study planner with an AI study buddy.**<br>
 Turn a goal into a week-by-week roadmap, then work through it with a focus timer, your own PDFs and simple AI explanations and quizzes. Progress comes from pages you actually read.
 
-[**Open the live app**](https://learnpath-app.vercel.app) &nbsp;|&nbsp; [API reference](API.md) &nbsp;|&nbsp; [Contributing](CONTRIBUTING.md)
+[**Open the live app**](https://ekagra-study.vercel.app) &nbsp;|&nbsp; [API reference](API.md) &nbsp;|&nbsp; [Contributing](CONTRIBUTING.md)
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-005bb5)
 ![No build step](https://img.shields.io/badge/build-none-136a29)

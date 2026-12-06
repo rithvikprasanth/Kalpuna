@@ -35,7 +35,7 @@ Phase 4: polish pass and final README (see git log)
 - CLAUDE.md and .claude/ are not committed (they're the local brief, not app code).
 
 ## Update 2026-12-02 (audit follow-up)
-- Live site: https://learnpath-app.vercel.app (deployed; one real explain call confirmed working).
+- Live site: https://ekagra-study.vercel.app (deployed; one real explain call confirmed working).
 - Added server-side rate limits for the shared key (in-memory, best effort), bring-your-own-OpenRouter-key (localStorage + X-User-Api-Key header), and security headers/CSP in vercel.json (theme script moved to public/js/theme-init.js). Smoke test covers the limit and own key.
 
 - Removed the "free for a limited time" notice, the paywall switch and public/js/plan.js: the project is open source (MIT). DAILY_LIMIT (15 per browser) lives in ai-client.js; the server allows 50 per IP so shared Wi-Fi works.
