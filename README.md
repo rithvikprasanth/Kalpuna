@@ -7,7 +7,7 @@
 **A free study planner that helps you focus on one thing at a time.**<br>
 Tell it what you want to learn and it plans your weeks. Then study with a focus timer, read your own PDFs and ask the AI to explain a page or quiz you on it. Your progress only grows when you really read.
 
-[**Open the live app**](https://ekagra-study.vercel.app) &nbsp;|&nbsp; [API reference](API.md) &nbsp;|&nbsp; [Contributing](CONTRIBUTING.md)
+[**Open the live app**](https://kalpuna.vercel.app) &nbsp;|&nbsp; [API reference](API.md) &nbsp;|&nbsp; [Contributing](CONTRIBUTING.md)
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-005bb5)
 ![No build step](https://img.shields.io/badge/build-none-136a29)
