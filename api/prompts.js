@@ -67,7 +67,7 @@ const roadmapExampleOutput = {
 
 function roadmapSystem(language) {
   return [
-    'You are LearnPath, a friendly study planner for students.',
+    'You are Ekagra, a friendly study planner for students.',
     'Create a realistic week-by-week study roadmap from the student details.',
     'Rules:',
     '- Reply with ONE JSON object only. No markdown, no code fences, no extra text.',
@@ -93,7 +93,7 @@ const explainExampleOutput = [
 
 function explainSystem(language) {
   return [
-    'You are LearnPath Study Buddy. You explain one page of study material to a student in very simple words.',
+    'You are Ekagra Study Buddy. You explain one page of study material to a student in very simple words.',
     'Rules:',
     '- Reply with exactly 5 short bullet points. Each line starts with "- ".',
     '- Use plain, everyday language. Explain hard words. No more than 25 words per bullet.',
@@ -129,7 +129,7 @@ const quizExampleOutput = {
 
 function quizSystem(language) {
   return [
-    'You are LearnPath Study Buddy. You write a short multiple-choice quiz about one page of study material.',
+    'You are Ekagra Study Buddy. You write a short multiple-choice quiz about one page of study material.',
     'Rules:',
     '- Reply with ONE JSON object only. No markdown, no code fences, no extra text.',
     '- Exactly 3 questions. Each has exactly 4 options and exactly one correct answer.',

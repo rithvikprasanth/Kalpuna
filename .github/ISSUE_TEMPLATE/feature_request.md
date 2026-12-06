@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an idea for LearnPath
+about: Suggest an idea for Ekagra
 labels: enhancement
 ---
 

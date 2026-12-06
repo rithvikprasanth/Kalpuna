@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/logo.svg" alt="LearnPath logo" width="88">
+<img src="docs/logo.svg" alt="Ekagra logo" width="88">
 
-# LearnPath
+# Ekagra
 
 **A free, private study planner with an AI study buddy.**<br>
 Turn a goal into a week-by-week roadmap, then work through it with a focus timer, your own PDFs and simple AI explanations and quizzes. Progress comes from pages you actually read.
@@ -15,13 +15,13 @@ Turn a goal into a week-by-week roadmap, then work through it with a focus timer
 ![Hosted on Vercel](https://img.shields.io/badge/hosting-Vercel%20Hobby-000000)
 ![AI: OpenRouter free models](https://img.shields.io/badge/AI-OpenRouter%20free%20models-005bb5)
 
-<img src="docs/screenshots/dashboard-v4.webp" alt="LearnPath dashboard: overall progress ring, focus time, streak, quiz average, pages read and progress by week" width="100%">
+<img src="docs/screenshots/dashboard-v4.webp" alt="Ekagra dashboard: overall progress ring, focus time, streak, quiz average, pages read and progress by week" width="100%">
 
 </div>
 
-## Why LearnPath
+## Why Ekagra
 
-Most study apps want a subscription, an account and your data. LearnPath is for students who can't pay for coaching or study apps, especially first-generation learners and students in smaller towns.
+Most study apps want a subscription, an account and your data. Ekagra is for students who can't pay for coaching or study apps, especially first-generation learners and students in smaller towns.
 
 - **Free, no sign-up.** Open the link and start. Hosting (Vercel Hobby) and AI (OpenRouter free models) cost nothing.
 - **Private by design.** No accounts and no student database. Roadmaps, PDFs and progress stay in your browser (IndexedDB). The AI only sees the text of **one page**, and only when you press an AI button.

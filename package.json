@@ -2,7 +2,7 @@
   "name": "learnpath",
   "version": "1.0.0",
   "private": true,
-  "description": "LearnPath: a free, private, AI-powered study planner (vanilla JS + one Vercel function).",
+  "description": "Ekagra: a free, private, AI-powered study planner (vanilla JS + one Vercel function).",
   "type": "module",
   "engines": {
     "node": ">=18"

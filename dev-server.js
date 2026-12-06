@@ -118,6 +118,6 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`LearnPath dev server running at http://localhost:${PORT}`);
+  console.log(`Ekagra dev server running at http://localhost:${PORT}`);
   console.log(process.env.OPENROUTER_API_KEY ? 'OpenRouter key: loaded from .env' : 'OpenRouter key: NOT set (AI uses fallbacks)');
 });

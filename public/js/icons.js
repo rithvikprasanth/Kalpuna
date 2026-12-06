@@ -2,7 +2,7 @@
 // Usage: icon('play') returns an <svg> string.
 const PATHS = {
   // Logo: a bold rising path from a start point to a goal dot (stays readable down to 16px).
-  logo: '<path d="M5 19c3.5 0 3.5-6 7-6s3.5-6 7-6" stroke-width="3.2"/><circle cx="19" cy="7" r="3" fill="currentColor" stroke="none"/><circle cx="5" cy="19" r="2"/>',
+  logo: '<path d="M12 2C13.2 5.4 15.6 7.2 15.6 10.5a3.6 3.6 0 0 1-7.2 0C8.4 7.2 10.8 5.4 12 2zM12 8.6c.4 1 1.3 1.7 1.3 3a1.3 1.3 0 0 1-2.6 0c0-1.3.9-2 1.3-3z" fill-rule="evenodd" fill="currentColor" stroke="none"/><path d="M3.5 15h17c-.6 3.6-4.2 6-8.5 6s-7.9-2.4-8.5-6z" fill="currentColor" stroke="none"/><circle cx="5" cy="19" r="2"/>',
   dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
   map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
   timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',

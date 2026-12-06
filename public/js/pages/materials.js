@@ -105,7 +105,7 @@ export async function render(root, { query }) {
 }
 
 function header() {
-  return `<header class="page-header"><div><h1>Study Material</h1><p>Read your PDFs inside LearnPath. Progress is counted from pages you really read.</p></div></header>`;
+  return `<header class="page-header"><div><h1>Study Material</h1><p>Read your PDFs inside Ekagra. Progress is counted from pages you really read.</p></div></header>`;
 }
 
 function materialCard(m, pct, topicTitle, lastPage) {

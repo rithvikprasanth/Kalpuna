@@ -1,6 +1,6 @@
-# Contributing to LearnPath
+# Contributing to Ekagra
 
-Thanks for helping. LearnPath is a small, deliberately simple app: plain HTML, CSS and vanilla JavaScript, one serverless function, and no build step. Please keep it that way unless a change clearly needs more.
+Thanks for helping. Ekagra is a small, deliberately simple app: plain HTML, CSS and vanilla JavaScript, one serverless function, and no build step. Please keep it that way unless a change clearly needs more.
 
 ## Run it locally
 
