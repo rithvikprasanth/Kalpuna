@@ -112,8 +112,8 @@ The server then **checks** every answer. It pulls out the JSON, validates each f
 You need Node.js 18 or newer.
 
 ```bash
-git clone https://github.com/rithvikprasanth/LearnPath.git
-cd LearnPath
+git clone https://github.com/rithvikprasanth/Ekagra.git
+cd Ekagra
 npm install
 cp .env.example .env      # Windows: copy .env.example .env
 # edit .env: add your OpenRouter key and free model IDs
@@ -139,7 +139,7 @@ No key yet? Set `AI_MOCK=1` in `.env` to get sample AI answers without calling O
 ## Deploy on Vercel (free Hobby plan)
 
 1. Sign in at [vercel.com](https://vercel.com) with the GitHub account that owns the repo.
-2. **Add New, then Project**, and import `LearnPath`.
+2. **Add New, then Project**, and import `Ekagra`.
 3. Framework preset **Other**, no build command, output directory **public**.
 4. Add `OPENROUTER_API_KEY` and `OPENROUTER_MODELS` as environment variables.
 5. **Deploy.** Every push to `main` redeploys automatically.
