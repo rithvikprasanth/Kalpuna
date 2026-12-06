@@ -4,6 +4,7 @@ import { askAI, RETRYABLE } from '../ai-client.js';
 import { pathProgress } from '../progress.js';
 import { startFocusFor } from '../timer.js';
 import { navigate, refresh } from '../router.js';
+import { demoButtons } from '../demo.js';
 import { icon } from '../icons.js';
 import { esc, openModal, confirmModal, toast, progressBar, emptyState, setLoading, clampPct, skeleton, checkNumberField, $ } from '../ui.js';
 
@@ -23,9 +24,11 @@ export async function render(root, { query }) {
         iconName: 'map',
         title: 'No roadmap yet',
         text: 'Tell Kalpuna what you want to learn, your level and how much time you have. The AI builds a week-by-week plan for you.',
-        action: `<button class="btn btn-primary" data-new>${icon('plus')}Create my first roadmap</button>`,
+        action: `<div class="row wrap center"><button class="btn btn-primary" data-new>${icon('plus')}Create my first roadmap</button>
+          <button class="btn btn-secondary" type="button" data-load-demo>${icon('sparkles')}Explore with demo data</button></div>`,
       })}</div>`;
     root.querySelector('[data-new]').addEventListener('click', openCreateForm);
+    root.firstElementChild.addEventListener('click', demoButtons);
     return;
   }
 
@@ -52,13 +55,15 @@ export async function render(root, { query }) {
               <div class="row wrap">
                 <h2 id="path-title">${esc(path.title)}</h2>
                 ${path.active ? `<span class="badge badge-accent">${icon('target')}Active</span>` : ''}
-                ${path.source === 'sample' ? '<span class="badge badge-warning">Sample plan</span>' : '<span class="badge">AI plan</span>'}
+                ${path.source === 'demo' ? '<span class="badge badge-warning">Demo data</span>' : path.source === 'sample' ? '<span class="badge badge-warning">Sample plan</span>' : '<span class="badge">AI plan</span>'}
               </div>
               <p class="small muted">${esc(path.goal)}. ${esc(cap(path.level))}, ${path.hoursPerWeek} h a week for ${weeks.length} weeks</p>
             </div>
             <div class="page-actions">
               ${path.active ? '' : `<button class="btn btn-secondary btn-sm" data-activate>${icon('target')}Set active</button>`}
-              <button class="btn btn-ghost btn-sm" data-delete aria-label="Delete this roadmap">${icon('trash')}Delete</button>
+              ${path.source === 'demo'
+                ? `<button class="btn btn-ghost btn-sm" type="button" data-clear-demo>${icon('trash')}Clear demo data</button>`
+                : `<button class="btn btn-ghost btn-sm" data-delete aria-label="Delete this roadmap">${icon('trash')}Delete</button>`}
             </div>
           </div>
           ${progressBar({ label: 'Overall progress', percent: prog.overall })}
@@ -78,6 +83,7 @@ export async function render(root, { query }) {
   page.addEventListener('click', async (e) => {
     const t = e.target.closest('button, a');
     if (!t) return;
+    demoButtons(e);
     if (t.dataset.path) navigate(`#/roadmap?path=${t.dataset.path}`);
     if (t.hasAttribute('data-activate')) {
       await setActive(path.id);

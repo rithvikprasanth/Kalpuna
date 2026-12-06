@@ -69,6 +69,7 @@ Most study apps want a subscription, an account and your data. We built Kalpuna 
 | **Reader** | Upload a PDF (up to 20 MB) to a topic, or just as general reading. It's saved in your browser. Zoom, use the keyboard to turn pages, and it opens again where you stopped. |
 | **AI Study Buddy** | **Explain simply** gives you about 5 short points about the page. **Quiz me** asks 3 multiple-choice questions and saves your score. **Read aloud** reads the explanation to you. If a page is only a scanned picture with no text, it tells you instead of asking the AI. |
 | **Dashboard** | Everything at a glance: overall progress, focus time today and this week, your study streak, quiz average, pages read, progress by week and what's coming up next. |
+| **Demo data** | One click fills the app with a sample plan so you can look around before making your own. One click clears it again. |
 | **Settings** | Timer lengths, theme, AI language, the easy-to-read font, large text, your own AI key, backup and restore, and a reset button. |
 
 PowerPoint files don't work, because free hosting can't convert them. Save the file as a PDF first and upload that.
@@ -112,6 +113,19 @@ The server then **checks** every answer. It pulls out the JSON, validates each f
 - **Read aloud** uses a voice installed on your device first, so nothing is sent. Many devices (for example Chrome on Windows) only have English and Hindi voices. For the other languages the browser asks `/api/ai` (`action: "speak"`) for MP3 audio, which the function gets from Google Translate's free speech service (the one the open-source gTTS library uses). It needs no key, but it is unofficial and could change. It has its own per-IP limit and never uses the AI quota.
 - **Import** checks the whole backup file before replacing anything, so a damaged file can't wipe your data.
 
+## How it's built
+
+A few decisions that took the most thought, and where to find them.
+
+- **A timer that can't drift.** Browsers slow down `setInterval` in background tabs, so counting ticks loses minutes. The timer saves the moment a phase ends and works out what's left from `Date.now()` every time it draws. It survives a refresh, a sleeping laptop and a second tab. See [`timer.js`](public/js/timer.js).
+- **Progress you have to earn.** A page counts as read only after 5 seconds on it, so flicking through a PDF doesn't fake progress. Pages roll up into the PDF's %, then the topic, the week and the whole roadmap. See [`viewer.js`](public/js/pages/viewer.js) and [`progress.js`](public/js/progress.js).
+- **Private because there's no server to leak.** Roadmaps, PDFs and progress live in IndexedDB in your browser, behind one small wrapper ([`db.js`](public/js/db.js)). There are no accounts and no database. The only thing that leaves the device is the text of one page, and only when you press an AI button.
+- **AI that's taught, then checked.** Each action has its own prompt with the exact JSON shape and a worked example ([`prompts.js`](api/prompts.js)). The server pulls the JSON out of the reply, validates every field and asks once more if it's wrong. The browser checks it again before saving. A plan is never made up behind your back.
+- **It says no when it should.** Gibberish goals get a polite refusal from the model itself (`unclear_goal`), and rude goals are caught before any AI call by a filter that knows Hinglish, Indian-language swear words and disguises like `$h1t`. Neither one uses up your daily requests. See [`ai.js`](api/ai.js).
+- **One free key shared fairly.** The server limits each IP and everyone together to stay under OpenRouter's free tier, each browser gets 15 requests a day, and every answer is cached so a page is never sent twice.
+- **Locked down by default.** A strict Content-Security-Policy (no inline scripts, same origin only), and an AI endpoint that only accepts three actions, eight languages and 4,000 characters, so it can't be used as an open proxy.
+- **No build step.** Plain HTML, CSS and ES modules. The libraries are copied into `public/vendor` and committed, so what's in the repo is exactly what's served.
+
 ## Getting started
 
 You need Node.js 18 or newer.
@@ -152,6 +166,8 @@ No key yet? Set `AI_MOCK=1` in `.env` to get sample AI answers without calling O
 `vercel.json` sets the output directory, the security headers, and a 60-second limit for `api/ai.js` (the function stops waiting for OpenRouter after 55 seconds).
 
 ## Try it in 5 minutes
+
+In a hurry? Press **Explore with demo data** on the Dashboard or Roadmap page. It loads a half-finished Physics plan with a PDF, focus time and quiz scores, and **Clear demo data** removes it without touching anything of yours.
 
 1. Go to **Roadmap** and make a new one: "Learn Python basics", Beginner, 5 hours a week, 3 weeks. Tick a topic and watch its week fill up.
 2. Press **Study** on a topic and the timer starts. Refresh the page and notice the timer hasn't lost any time.

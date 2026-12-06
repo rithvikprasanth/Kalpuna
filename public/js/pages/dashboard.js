@@ -5,6 +5,7 @@ import { getActivePath, pathProgress } from '../progress.js';
 import { barChart, focusMinutesByDay, focusUnit, focusEmptyState, startOfWeek, addDays } from '../charts.js';
 import { icon } from '../icons.js';
 import { esc, ring, progressBar, emptyState, formatMinutes, dateKey, clampPct, skeleton, $ } from '../ui.js';
+import { hasDemo, demoButtons } from '../demo.js';
 
 export async function render(root) {
   root.innerHTML = `<div class="page">${header()}<div class="grid-3"><div class="card">${skeleton(4)}</div><div class="card">${skeleton(4)}</div><div class="card">${skeleton(4)}</div></div></div>`;
@@ -32,15 +33,20 @@ export async function render(root) {
     ['file', 'Pages read', 'Pages read', String(prog ? await pagesRead(prog.materials) : 0), prog ? `${prog.materials.length} PDF${prog.materials.length === 1 ? '' : 's'} in this roadmap` : 'Upload PDFs to track'],
   ];
 
+  const demo = await hasDemo();
+
   root.innerHTML = `<div class="page">
     ${header(path)}
+    ${demo ? `<div class="alert demo-banner" role="status">${icon('info')}<p class="grow">You're exploring demo data: a sample Physics plan, part done. Your own roadmaps are never touched.</p>
+      <button class="btn btn-secondary btn-sm" type="button" data-clear-demo>${icon('trash')}Clear demo data</button></div>` : ''}
     <div class="stack-lg">
       <div class="dash-hero">
         <section class="card dash-ring-card" aria-label="Overall progress">
           ${ring({ size: 180, stroke: 14, percent: prog?.overall || 0, label: `Overall progress ${clampPct(prog?.overall || 0)} percent`, center: `<div class="ring-value">${clampPct(prog?.overall || 0)}%</div><div class="xs muted">overall</div>` })}
           ${path
             ? `<div class="stack-sm"><p class="small strong">${esc(path.title)}</p><p class="xs muted">${prog.topics.filter((t) => t.done).length} of ${prog.topics.length} topics checked</p></div>`
-            : `<a class="btn btn-primary btn-sm" href="#/roadmap">${icon('plus')}Create a roadmap</a>`}
+            : `<div class="stack-sm"><a class="btn btn-primary btn-sm" href="#/roadmap">${icon('plus')}Create a roadmap</a>
+                <button class="btn btn-ghost btn-sm" type="button" data-load-demo>${icon('sparkles')}Explore with demo data</button></div>`}
         </section>
         <div class="grid-3">
           ${stats.map(([ic, label, short, value, sub]) => `<div class="card card-tight stat">
@@ -86,6 +92,7 @@ export async function render(root) {
   </div>`;
 
   const page = root.firstElementChild;
+  page.addEventListener('click', (e) => demoButtons(e));
   const labels = weekDays.map((d) => d.toLocaleDateString([], { weekday: 'short' }));
   const draw = () => (weekMinutes ? barChart($('#dash-chart', page), labels, focus.values, { ...focus, today: weekDays.findIndex((d) => d.toDateString() === new Date().toDateString()), label: 'Focus time this week' }) : null);
   let chart = draw();

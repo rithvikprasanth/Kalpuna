@@ -94,7 +94,7 @@ export async function askAI(action, input, language, { isRetry = false } = {}) {
     const body = await response.json().catch(() => null);
 
     // Requests that reached the AI service count toward today's limit.
-    if (!ownKey && !isRetry && (!body || !['bad_request', 'no_key', 'too_many_requests'].includes(body.error))) await countRequest();
+    if (!ownKey && !isRetry && (!body || !['bad_request', 'no_key', 'too_many_requests', 'unclear_goal'].includes(body.error))) await countRequest();
 
     if (!body && response.status === 504) return { ok: false, error: 'timeout', message: 'The free AI took too long to answer. Please try again; it is often faster the second time.' };
     if (!body) return { ok: false, error: 'network', message: 'Could not reach the AI service. Check your internet connection.' };

@@ -234,6 +234,7 @@ svg { flex-shrink: 0; }
 .row { display: flex; align-items: center; gap: var(--space-3); }
 .row-between { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .wrap { flex-wrap: wrap; }
+.center { justify-content: center; }
 .grow { flex: 1; min-width: 0; }
 .grid { display: grid; gap: var(--space-4); }
 .grid-2 { display: grid; gap: var(--space-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -466,6 +467,8 @@ svg { flex-shrink: 0; }
 .alert-error svg { color: var(--danger); }
 .alert-success { background: var(--done-soft); }
 .alert-success svg { color: var(--done); }
+.demo-banner { flex-wrap: wrap; align-items: center; }
+.demo-banner .grow { min-width: 200px; }
 
 /* Simple list rows */
 .list { list-style: none; display: flex; flex-direction: column; }
