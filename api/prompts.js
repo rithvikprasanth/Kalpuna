@@ -76,6 +76,8 @@ function roadmapSystem(language) {
     '- Keep "focus" to one short sentence (max 12 words).',
     '- estHours is a number. The topics of one week should add up to about the hours per week.',
     '- Order topics from basic to advanced and match the student level.',
+    '- Never make up a plan. If the goal is gibberish, random letters, not a real subject or skill you can study,',
+    '  or is rude, sexual, hateful or uses swear words, reply with exactly {"error": "unclear_goal"} and nothing else.',
     '- ' + languageRule(language),
     'JSON shape: {"title": string, "weeks": [{"week": number, "title": string, "focus": string, "topics": [{"title": string, "description": string, "estHours": number}]}]}',
   ].join('\n');
@@ -148,6 +150,9 @@ export function buildMessages(action, language, input) {
       { role: 'system', content: roadmapSystem(language) },
       { role: 'user', content: roadmapExampleInput },
       { role: 'assistant', content: JSON.stringify(roadmapExampleOutput) },
+      // A second example teaches the refusal, so the model doesn't invent a plan for nonsense.
+      { role: 'user', content: 'Goal: sdfkj qwpo zzz\nLevel: beginner\nHours per week: 5\nNumber of weeks: 3' },
+      { role: 'assistant', content: '{"error": "unclear_goal"}' },
       { role: 'user', content: input + languageReminder(language) },
     ];
   }

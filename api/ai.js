@@ -288,6 +288,15 @@ const FRIENDLY = {
 };
 const STATUS = { invalid_key: 401, rate_limited: 429, timeout: 504, upstream: 502, bad_output: 502 };
 
+// Roadmap goals with swear words are refused before any AI call (English plus common
+// romanised Hindi and Tamil ones). Whole words only, so "class" or "Scunthorpe" still work.
+// The prompt also tells the AI to refuse rude goals, which catches what this list misses.
+// (Left out on purpose: "Dickens", "Lund", "BC" and similar words that are real study topics.)
+const SWEAR_WORDS = /\b(\w*fuck\w*|shit\w*|bitch\w*|bastards?|ass|asses|asshole\w*|dick|dicks|cunt\w*|puss(y|ies)|slut\w*|whore\w*|porn\w*|nigg(a|er)s?|fags?|faggot\w*|chutiy\w*|madarchod\w*|behe?nchod\w*|bsdk|bhosd\w*|gaand\w*|lauda|lavda|randi\w*|harami\w*|punda\w*|thevdiya\w*|thevidiya\w*)\b/i;
+
+// The AI answers {"error":"unclear_goal"} when the goal is gibberish or not something you can study.
+const isUnclearGoal = (text) => extractJson(text)?.error === 'unclear_goal';
+
 // ---------- handler (works on Vercel and in dev-server.js) ----------
 export default async function handler(req, res) {
   if (req.method !== 'POST') return fail(res, 405, 'method_not_allowed', 'Use POST.');
@@ -314,6 +323,10 @@ export default async function handler(req, res) {
       return fail(res, 429, 'too_many_requests', 'Too many read-aloud requests. Please wait a minute and try again.');
     }
     return speak(res, input, language);
+  }
+
+  if (action === 'roadmap' && SWEAR_WORDS.test(input)) {
+    return fail(res, 400, 'bad_request', 'Please describe your goal without swear words, for example "Python for data analysis".');
   }
 
   const user = readUserKey(req);
@@ -345,6 +358,9 @@ export default async function handler(req, res) {
   // First try.
   let result = await callOpenRouter(messages, models, TIME_BUDGET_MS, apiKey);
   if (result.error) return fail(res, STATUS[result.error], result.error, FRIENDLY[result.error]);
+  if (action === 'roadmap' && isUnclearGoal(result.text)) {
+    return fail(res, 422, 'unclear_goal', "That doesn't look like something to study. Try a clear subject or skill, for example \"Class 10 algebra\" or \"Learn guitar chords\".");
+  }
   let data = parseReply(action, result.text, result.model);
 
   // Retry once if the shape was wrong (and there is time left).

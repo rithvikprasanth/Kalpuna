@@ -43,7 +43,8 @@ export function parseHash(hash = location.hash) {
 }
 
 // animate: false for refresh() (same page, new data), so a redraw never replays the entrance.
-async function render({ animate = true } = {}) {
+// keepPlace: true for refresh(), so ticking a box doesn't jump the page back to the top.
+async function render({ animate = true, keepPlace = false } = {}) {
   const { name, param, query } = parseHash();
   const page = routes[name];
   if (!page) {
@@ -69,6 +70,7 @@ async function render({ animate = true } = {}) {
     }
   }
   cleanup = null;
+  const place = keepPlace && { box: container.scrollTop, win: window.scrollY, focusId: document.activeElement?.id };
   container.innerHTML = '';
   container.scrollTop = 0;
   window.scrollTo(0, 0);
@@ -85,6 +87,13 @@ async function render({ animate = true } = {}) {
   if (id !== renderId) return;
   // Number the final cards too (they replaced the skeleton), keeping the entrance running.
   if (isNewPage && container.classList.contains('is-entering')) numberCards();
+  if (place) {
+    container.scrollTop = place.box;
+    window.scrollTo(0, place.win);
+    // Give focus back to the same control (e.g. the checkbox just ticked), without scrolling.
+    const again = place.focusId && document.getElementById(place.focusId);
+    if (again) { again.focus({ preventScroll: true }); return; }
+  }
   // Move focus to the page heading for screen-reader and keyboard users.
   const heading = container.querySelector('h1');
   if (heading) {
@@ -108,5 +117,5 @@ export function navigate(hash) {
 
 // Re-render the current page (after data changes): no entrance animation.
 export function refresh() {
-  render({ animate: false });
+  render({ animate: false, keepPlace: true });
 }

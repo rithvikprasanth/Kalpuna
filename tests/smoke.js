@@ -49,6 +49,13 @@ check('invalid JSON is rejected (400)', r.status === 400, r);
 r = await call('POST', { action: 'explain', language: 'en', input: 'Some page text' }, noKey);
 check('missing key gives a friendly no_key error (500)', r.status === 500 && r.json.error === 'no_key', r);
 
+r = await call('POST', { action: 'roadmap', language: 'en', input: 'Goal: learn fucking python\nLevel: beginner' }, { AI_MOCK: '1' });
+check('roadmap goal with a swear word is refused (400)', r.status === 400 && /swear/.test(r.json.message), r);
+for (const goal of ['Charles Dickens novels', 'Class 10 maths', 'History of Rome 500 BC', 'Lund University admissions']) {
+  r = await call('POST', { action: 'roadmap', language: 'en', input: `Goal: ${goal}` }, { AI_MOCK: '1' });
+  check(`clean goal "${goal}" is allowed`, r.status === 200, r);
+}
+
 for (const action of ['roadmap', 'explain', 'quiz']) {
   r = await call('POST', { action, language: 'hi', input: 'Some text' }, { AI_MOCK: '1' });
   check(`mock ${action} returns ok`, r.status === 200 && r.json.ok && r.json.data, r);
