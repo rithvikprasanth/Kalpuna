@@ -15,7 +15,7 @@ Tell it what you want to learn and it plans your weeks. Then study with a focus 
 ![Hosted on Vercel](https://img.shields.io/badge/hosting-Vercel%20Hobby-000000)
 ![AI: OpenRouter free models](https://img.shields.io/badge/AI-OpenRouter%20free%20models-005bb5)
 
-<img src="docs/screenshots/dashboard-v4.webp" alt="Ekagra dashboard: overall progress ring, focus time, streak, quiz average, pages read and progress by week" width="100%">
+<img src="docs/screenshots/dashboard-v5.webp" alt="Ekagra dashboard: overall progress ring, focus time, streak, quiz average, pages read and progress by week" width="100%">
 
 </div>
 
@@ -37,23 +37,23 @@ Most study apps want a subscription, an account and your data. We built Ekagra f
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/roadmap-v4.webp" alt="Roadmap with a weekly trail and checkable topics"><br><sub><b>Roadmap.</b> Your plan, week by week. Tick topics as you go and watch each week fill up.</sub></td>
-    <td width="50%"><img src="docs/screenshots/pomodoro-v4.webp" alt="Pomodoro timer with a countdown ring and session dots"><br><sub><b>Pomodoro.</b> Study in focused bursts with short breaks. Pick a preset or set your own lengths.</sub></td>
+    <td width="50%"><img src="docs/screenshots/roadmap-v5.webp" alt="Roadmap with a weekly trail and checkable topics"><br><sub><b>Roadmap.</b> Your plan, week by week. Tick topics as you go and watch each week fill up.</sub></td>
+    <td width="50%"><img src="docs/screenshots/pomodoro-v5.webp" alt="Pomodoro timer with a countdown ring and session dots"><br><sub><b>Pomodoro.</b> Study in focused bursts with short breaks. Pick a preset or set your own lengths.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/study-buddy-v4.webp" alt="PDF reader with a page map and an AI explanation in the side panel"><br><sub><b>Reader and Study Buddy.</b> See which pages you've read, and ask the AI to explain the page in front of you.</sub></td>
-    <td width="50%"><img src="docs/screenshots/focus-blocks-v4.webp" alt="Focus blocks planner with a weekly focus chart"><br><sub><b>Focus blocks.</b> Put study time in your week, then start it with one click when the time comes.</sub></td>
+    <td width="50%"><img src="docs/screenshots/study-buddy-v5.webp" alt="PDF reader with a page map and an AI explanation in the side panel"><br><sub><b>Reader and Study Buddy.</b> See which pages you've read, and ask the AI to explain the page in front of you.</sub></td>
+    <td width="50%"><img src="docs/screenshots/focus-blocks-v5.webp" alt="Focus blocks planner with a weekly focus chart"><br><sub><b>Focus blocks.</b> Put study time in your week, then start it with one click when the time comes.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/dashboard-dark-v4.webp" alt="Dashboard in the dark theme"><br><sub><b>Dark theme.</b> Comes on by itself at 8:30 pm and goes off at 6 am. You can switch whenever you like.</sub></td>
-    <td width="50%"><img src="docs/screenshots/settings-v4.webp" alt="Settings with timer lengths, accessibility options and data backup"><br><sub><b>Settings.</b> Timer lengths, language, reading options, backups and more.</sub></td>
+    <td width="50%"><img src="docs/screenshots/dashboard-dark-v5.webp" alt="Dashboard in the dark theme"><br><sub><b>Dark theme.</b> Comes on by itself at 8:30 pm and goes off at 6 am. You can switch whenever you like.</sub></td>
+    <td width="50%"><img src="docs/screenshots/settings-v5.webp" alt="Settings with timer lengths, accessibility options and data backup"><br><sub><b>Settings.</b> Timer lengths, language, reading options, backups and more.</sub></td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="docs/screenshots/phone-dashboard-v4.webp" alt="Dashboard on a phone" width="240">
+  <img src="docs/screenshots/phone-dashboard-v5.webp" alt="Dashboard on a phone" width="240">
   &nbsp;&nbsp;
-  <img src="docs/screenshots/phone-reader-v4.webp" alt="PDF reader on a phone with a Study Buddy button" width="240">
+  <img src="docs/screenshots/phone-reader-v5.webp" alt="PDF reader on a phone with a Study Buddy button" width="240">
 </p>
 
 ## Features
