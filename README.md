@@ -4,8 +4,8 @@
 
 # Ekagra
 
-**A free, private study planner with an AI study buddy.**<br>
-Turn a goal into a week-by-week roadmap, then work through it with a focus timer, your own PDFs and simple AI explanations and quizzes. Progress comes from pages you actually read.
+**A free study planner that helps you focus on one thing at a time.**<br>
+Tell it what you want to learn and it plans your weeks. Then study with a focus timer, read your own PDFs and ask the AI to explain a page or quiz you on it. Your progress only grows when you really read.
 
 [**Open the live app**](https://ekagra-study.vercel.app) &nbsp;|&nbsp; [API reference](API.md) &nbsp;|&nbsp; [Contributing](CONTRIBUTING.md)
 
@@ -21,30 +21,32 @@ Turn a goal into a week-by-week roadmap, then work through it with a focus timer
 
 ## Why Ekagra
 
-Most study apps want a subscription, an account and your data. Ekagra is for students who can't pay for coaching or study apps, especially first-generation learners and students in smaller towns.
+*Ekagra* (एकाग्र) is Sanskrit for "single-pointed focus". The logo is a diya, because the Bhagavad Gita compares a focused mind to a lamp in a windless place whose flame doesn't flicker.
 
-- **Free, no sign-up.** Open the link and start. Hosting (Vercel Hobby) and AI (OpenRouter free models) cost nothing.
-- **Private by design.** No accounts and no student database. Roadmaps, PDFs and progress stay in your browser (IndexedDB). The AI only sees the text of **one page**, and only when you press an AI button.
-- **Honest progress.** A page counts as read only after 5 seconds on it, so flipping through a PDF doesn't fake progress. Progress rolls up from PDF to topic to week to the whole roadmap.
-- **Regional languages.** Study Buddy explains, quizzes and reads aloud in English, Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali or Marathi. English is the most reliable on free models.
-- **Accessible.** Read aloud, an easy-to-read font (Atkinson Hyperlegible), large text, full keyboard use, visible focus and WCAG AA contrast in light and dark.
-- **Works offline and on any screen.** Install it like an app; it opens without internet (only the AI needs a connection). Sidebar on laptops, icon rail on tablets, tab bar on phones.
-- **Low data use.** No framework, no CDN, no build step. AI answers are cached, so the same page is never sent twice.
+Most study apps want a subscription, an account and your data. We built Ekagra for students who can't pay for coaching or study apps, especially first-generation learners and students in smaller towns.
+
+- **Free, and no sign-up.** Open the link and start. It runs on free hosting and free AI models, so nobody has to pay.
+- **Your data stays with you.** There are no accounts and no database of students. Your roadmaps, PDFs and progress live in your own browser. The AI only ever sees the text of one page, and only when you press an AI button.
+- **Progress you can trust.** A page counts as read only after you've spent 5 seconds on it, so flicking through a PDF doesn't count. Pages add up to topics, topics to weeks, and weeks to your whole plan.
+- **Your language.** Study Buddy can explain, quiz and read aloud in English, Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali or Marathi. English works best on the free models.
+- **Easy to use for everyone.** Read aloud, an easy-to-read font, large text, full keyboard use and colours with strong contrast, in light and dark.
+- **Works offline and on any screen.** You can install it like an app, and it opens without internet (only the AI needs a connection). It fits laptops, tablets and phones.
+- **Light on data.** Pages are small, and AI answers are saved, so the same page is never sent twice.
 
 ## Screenshots
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/roadmap-v4.webp" alt="Roadmap with a weekly trail and checkable topics"><br><sub><b>Roadmap.</b> A weekly trail of checkable topics. Each week's circle fills as you finish it.</sub></td>
-    <td width="50%"><img src="docs/screenshots/pomodoro-v4.webp" alt="Pomodoro timer with a countdown ring and session dots"><br><sub><b>Pomodoro.</b> A timer that never drifts, with presets and your own lengths. Every session is saved to a topic.</sub></td>
+    <td width="50%"><img src="docs/screenshots/roadmap-v4.webp" alt="Roadmap with a weekly trail and checkable topics"><br><sub><b>Roadmap.</b> Your plan, week by week. Tick topics as you go and watch each week fill up.</sub></td>
+    <td width="50%"><img src="docs/screenshots/pomodoro-v4.webp" alt="Pomodoro timer with a countdown ring and session dots"><br><sub><b>Pomodoro.</b> Study in focused bursts with short breaks. Pick a preset or set your own lengths.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/study-buddy-v4.webp" alt="PDF reader with a page map and an AI explanation in the side panel"><br><sub><b>Reader and Study Buddy.</b> A page map shows what you've read; the AI explains the current page in simple words.</sub></td>
-    <td width="50%"><img src="docs/screenshots/focus-blocks-v4.webp" alt="Focus blocks planner with a weekly focus chart"><br><sub><b>Focus blocks.</b> Plan study time by day or week and start a block in one click.</sub></td>
+    <td width="50%"><img src="docs/screenshots/study-buddy-v4.webp" alt="PDF reader with a page map and an AI explanation in the side panel"><br><sub><b>Reader and Study Buddy.</b> See which pages you've read, and ask the AI to explain the page in front of you.</sub></td>
+    <td width="50%"><img src="docs/screenshots/focus-blocks-v4.webp" alt="Focus blocks planner with a weekly focus chart"><br><sub><b>Focus blocks.</b> Put study time in your week, then start it with one click when the time comes.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/dashboard-dark-v4.webp" alt="Dashboard in the dark theme"><br><sub><b>Dark theme.</b> Turns on by itself at 8:30 pm and off at 6 am. You can switch any time.</sub></td>
-    <td width="50%"><img src="docs/screenshots/settings-v4.webp" alt="Settings with timer lengths, accessibility options and data backup"><br><sub><b>Settings.</b> Timer lengths, theme, AI language, accessibility, your own AI key, backup and reset.</sub></td>
+    <td width="50%"><img src="docs/screenshots/dashboard-dark-v4.webp" alt="Dashboard in the dark theme"><br><sub><b>Dark theme.</b> Comes on by itself at 8:30 pm and goes off at 6 am. You can switch whenever you like.</sub></td>
+    <td width="50%"><img src="docs/screenshots/settings-v4.webp" alt="Settings with timer lengths, accessibility options and data backup"><br><sub><b>Settings.</b> Timer lengths, language, reading options, backups and more.</sub></td>
   </tr>
 </table>
 
@@ -58,15 +60,15 @@ Most study apps want a subscription, an account and your data. Ekagra is for stu
 
 | Area | What it does |
 |---|---|
-| **AI roadmap** | Enter a goal, level, 1-25 hours a week and 1-25 weeks. The AI returns strict JSON (weeks, then topics), which the server checks and retries once if the shape is wrong. If the free models are busy, the browser tries again automatically, up to 3 times. It never makes up a fake plan: if every try fails, you see why and can press **Try again**. Keep several roadmaps; one is active. |
-| **Pomodoro** | Lengths you choose (focus 1-120 min, breaks 1-60 min, long break after 2-8 sessions) plus presets. Time comes from timestamps, so it survives tab sleep, refreshes and a second open tab. Start, pause, resume, skip, reset, auto-start, sound and a notification. Each focus session is saved to a topic. |
-| **Focus blocks** | Plan blocks by date, time, length and topic in a day or week view, marked planned, done or missed. **Start** runs the timer for that topic and block length. Weekly focus chart with today highlighted. |
-| **Reader** | Upload a PDF (up to 20 MB, stored in your browser) to a topic or as general reading. PDF.js reader with page buttons, zoom, keyboard shortcuts, a page map, and it reopens at your last page. |
-| **AI Study Buddy** | **Explain simply** (about 5 bullet points), **Quiz me** (3 multiple-choice questions, score saved per topic) and **Read aloud**, in all 8 languages. Pages with no text (scanned images) are detected and never sent. |
-| **Dashboard** | Overall progress ring, focus time today and this week, study streak, quiz average, pages read, progress by week, a weekly focus chart and upcoming blocks. |
-| **Settings** | Timer lengths, theme, AI language, easy-to-read font, large text, your own AI key, JSON export and import, reset, storage used and an About card. |
+| **AI roadmap** | Tell it your goal, your level, how many hours a week you have (1 to 25) and for how many weeks (1 to 25). It plans each week with topics to tick off. If the free AI is busy, it quietly tries again a few times. It never invents a plan behind your back: if it can't make one, it tells you and you can try again. You can keep several roadmaps and pick which one you're working on. |
+| **Pomodoro** | Pick a preset or set your own focus and break lengths. The timer keeps the right time even if you refresh, close the laptop lid or open the app in another tab. It can play a sound and send a notification when time is up, and every focus session is saved to the topic you studied. |
+| **Focus blocks** | Plan study time for a date and time, linked to a topic, and see it by day or by week. Press **Start** when it's time and the timer runs for that block. A chart shows your focus time for the week. |
+| **Reader** | Upload a PDF (up to 20 MB) to a topic, or just as general reading. It's saved in your browser. Zoom, use the keyboard to turn pages, and it opens again where you stopped. |
+| **AI Study Buddy** | **Explain simply** gives you about 5 short points about the page. **Quiz me** asks 3 multiple-choice questions and saves your score. **Read aloud** reads the explanation to you. If a page is only a scanned picture with no text, it tells you instead of asking the AI. |
+| **Dashboard** | Everything at a glance: overall progress, focus time today and this week, your study streak, quiz average, pages read, progress by week and what's coming up next. |
+| **Settings** | Timer lengths, theme, AI language, the easy-to-read font, large text, your own AI key, backup and restore, and a reset button. |
 
-PowerPoint files aren't supported (free hosting can't convert them). The app asks you to save the file as a PDF first.
+PowerPoint files don't work, because free hosting can't convert them. Save the file as a PDF first and upload that.
 
 ## How it works
 
@@ -148,12 +150,12 @@ No key yet? Set `AI_MOCK=1` in `.env` to get sample AI answers without calling O
 
 ## Try it in 5 minutes
 
-1. **Roadmap, then New roadmap**: "Learn Python basics", Beginner, 5 hours a week, 3 weeks. Tick a topic and watch its week fill.
-2. Press **Study** on a topic. The timer starts for it. Refresh the page: the timer keeps the right time.
-3. **Study Material**: upload a PDF. Stay on a page for 5 seconds and watch it turn green in the page map. Flip quickly through others and see that they don't count.
-4. Press **Explain simply**, then **Read aloud**. Press **Quiz me** and answer the 3 questions.
-5. **Focus Blocks**: add a block for later today, open the week view and press **Start**.
-6. **Dashboard** and **Settings**: try the dark theme, the easy-to-read font and Export.
+1. Go to **Roadmap** and make a new one: "Learn Python basics", Beginner, 5 hours a week, 3 weeks. Tick a topic and watch its week fill up.
+2. Press **Study** on a topic and the timer starts. Refresh the page and notice the timer hasn't lost any time.
+3. Open **Study Material** and upload a PDF. Stay on a page for 5 seconds and it turns green in the page map. Flick quickly through a few others and you'll see they don't count.
+4. Press **Explain simply**, then **Read aloud**. Then press **Quiz me** and answer the 3 questions.
+5. Open **Focus Blocks**, add a block for later today, switch to the week view and press **Start**.
+6. Finish on the **Dashboard**, then try the dark theme, the easy-to-read font and Export in **Settings**.
 
 ## Project structure
 
