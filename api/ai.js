@@ -288,11 +288,50 @@ const FRIENDLY = {
 };
 const STATUS = { invalid_key: 401, rate_limited: 429, timeout: 504, upstream: 502, bad_output: 502 };
 
-// Roadmap goals with swear words are refused before any AI call (English plus common
-// romanised Hindi and Tamil ones). Whole words only, so "class" or "Scunthorpe" still work.
-// The prompt also tells the AI to refuse rude goals, which catches what this list misses.
-// (Left out on purpose: "Dickens", "Lund", "BC" and similar words that are real study topics.)
-const SWEAR_WORDS = /\b(\w*fuck\w*|shit\w*|bitch\w*|bastards?|ass|asses|asshole\w*|dick|dicks|cunt\w*|puss(y|ies)|slut\w*|whore\w*|porn\w*|nigg(a|er)s?|fags?|faggot\w*|chutiy\w*|madarchod\w*|behe?nchod\w*|bsdk|bhosd\w*|gaand\w*|lauda|lavda|randi\w*|harami\w*|punda\w*|thevdiya\w*|thevidiya\w*)\b/i;
+// Roadmap goals with swear words are refused before any AI call. The prompt also tells the
+// AI to refuse rude goals, which catches spellings this list misses.
+// Romanised words (English, Hinglish, other Indian languages, a few European ones) match as
+// whole words only, so "class", "Scunthorpe" or "Dickens" still work. Left out on purpose
+// because they are also normal words or topics: bc, mc, chod ("leave"), magi, poori, sule,
+// otha, sunni (Sunni Islam), dick (Moby Dick), fuk- (Fukushima), wank- (Wankel), pornography.
+const SWEAR_LATIN = new RegExp(`(?<![\\p{L}\\p{N}])(${[
+  '\\w*fuck\\w*', 'fuk', 'fuks', 'fukin\\w*', 'fukk\\w*', 'phuck\\w*', 'fck\\w*', 'shit', 'shits', 'shitty', 'shitting', 'shithead\\w*', 'bullshit\\w*',
+  'bitch\\w*', 'bastards?', 'ass', 'asses', 'asshole\\w*', 'arsehole\\w*', 'dickhead\\w*', 'cunt\\w*',
+  'pussy', 'pussies', 'slut\\w*', 'whore\\w*', 'porn', 'porno', 'nigga\\w*', 'nigger\\w*', 'fag', 'fags', 'faggot\\w*',
+  'wank', 'wanker\\w*', 'wanking', 'twat\\w*', 'bollocks', 'motherf\\w*',
+  // Hindi / Hinglish
+  'chutiy\\w*', 'chut', 'choot', 'chodu', 'chudai', 'madarchod\\w*', 'maderchod\\w*', 'behe?nchod\\w*', 'bhe?nchod\\w*',
+  'benchod\\w*', 'bsdk', 'bhosd\\w*', 'gaand\\w*', 'gandu', 'gaandu', 'lauda', 'laude', 'lavda', 'lavde', 'lawda', 'lawde',
+  'loda', 'lodu', 'randi\\w*', 'harami\\w*', 'haramkhor', 'kamina', 'kamine', 'kameena', 'kameene', 'jhaat\\w*', 'jhant\\w*', 'tatti',
+  // Tamil, Telugu, Kannada, Malayalam, Bengali, Marathi
+  'punda\\w*', 'pundai', 'thevidiya\\w*', 'thevdiya\\w*', 'ommala', 'oombu\\w*', 'koothi\\w*',
+  'dengey', 'dengu', 'dengutha', 'lanja\\w*', 'puku', 'pooku', 'modda', 'kojja', 'soole\\w*', 'bolimag\\w*', 'sulemag\\w*', 'tullu',
+  'myre', 'myru', 'mairu', 'thayoli\\w*', 'pundachi\\w*', 'kunna', 'kunne', 'bokachoda\\w*', 'khanki\\w*',
+  'zavadya', 'zhavadya', 'bhadwa\\w*', 'bhadve', 'bhadava',
+  // Spanish, French, German, Italian
+  'puta', 'putas', 'puto', 'mierda', 'joder', 'cabron', 'cabrón', 'putain', 'merde', 'scheisse', 'scheiße', 'cazzo', 'vaffanculo',
+].join('|')})(?![\\p{L}\\p{N}])`, 'iu');
+
+// Native-script words, matched anywhere in the goal (word edges don't work for these scripts).
+// Left out on purpose: गांड (part of गांडीव, Arjuna's bow) and চোদ (part of চোদ্দ, "fourteen").
+const SWEAR_NATIVE = [
+  'चूतिया', 'चुतिया', 'चूत', 'भेनचोद', 'बहनचोद', 'बहेनचोद', 'मादरचोद', 'भोसड़', 'भोसडी', 'गांडू', 'रंडी', 'हरामी', 'लौड़ा', 'लवड़ा', 'झवाड्या', 'भडवा', 'भड़वा',
+  'புண்ட', 'தேவிடியா', 'தேவுடியா', 'ஓம்மால', 'దెంగ', 'లంజ', 'పూకు', 'మొడ్డ', 'ಸೂಳೆ', 'ಬೋಳಿಮಗ', 'ತುಲ್ಲು',
+  'മൈര', 'തായോളി', 'খানকি', 'বোকাচোদা',
+].map((w) => w.normalize('NFC'));
+
+// Undo common disguises: digits and symbols for letters (sh1t, a$$), and * for a hidden letter (f*ck).
+const LOOKALIKES = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', '@': 'a', $: 's', '!': 'i' };
+function hasSwearWord(text) {
+  const lower = text.normalize('NFC').toLowerCase();
+  if (SWEAR_NATIVE.some((w) => lower.includes(w))) return true;
+  const plain = lower.replace(/[0134578@$!]/g, (c) => LOOKALIKES[c]);
+  if (SWEAR_LATIN.test(plain)) return true;
+  // A word with stars in it ("f*ck", "motherf***er"): try each star as any letter.
+  return plain.split(/[^\p{L}*]+/u).some((word) => word.includes('*') && /\p{L}.*\p{L}/u.test(word) &&
+    ['fuck', 'motherfucker', 'shit', 'bitch', 'cunt', 'chutiya', 'bhenchod', 'madarchod', 'asshole']
+      .some((bad) => new RegExp(`^${word.replace(/\*/g, '\\p{L}')}$`, 'u').test(bad)));
+}
 
 // The AI answers {"error":"unclear_goal"} when the goal is gibberish or not something you can study.
 const isUnclearGoal = (text) => extractJson(text)?.error === 'unclear_goal';
@@ -325,7 +364,7 @@ export default async function handler(req, res) {
     return speak(res, input, language);
   }
 
-  if (action === 'roadmap' && SWEAR_WORDS.test(input)) {
+  if (action === 'roadmap' && hasSwearWord(input)) {
     return fail(res, 400, 'bad_request', 'Please describe your goal without swear words, for example "Python for data analysis".');
   }
 

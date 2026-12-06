@@ -49,10 +49,15 @@ check('invalid JSON is rejected (400)', r.status === 400, r);
 r = await call('POST', { action: 'explain', language: 'en', input: 'Some page text' }, noKey);
 check('missing key gives a friendly no_key error (500)', r.status === 500 && r.json.error === 'no_key', r);
 
-r = await call('POST', { action: 'roadmap', language: 'en', input: 'Goal: learn fucking python\nLevel: beginner' }, { AI_MOCK: '1' });
-check('roadmap goal with a swear word is refused (400)', r.status === 400 && /swear/.test(r.json.message), r);
-for (const goal of ['Charles Dickens novels', 'Class 10 maths', 'History of Rome 500 BC', 'Lund University admissions']) {
-  r = await call('POST', { action: 'roadmap', language: 'en', input: `Goal: ${goal}` }, { AI_MOCK: '1' });
+// Swear words in a roadmap goal: English, Hinglish, other Indian languages, native script, disguised.
+// A test "own key" so these calls skip the shared rate limits checked further down.
+const goalStatus = async (goal) => call('POST', { action: 'roadmap', language: 'en', input: `Goal: ${goal}` }, { AI_MOCK: '1' }, { 'x-user-api-key': 'sk-or-v1-' + 'b'.repeat(30) });
+for (const goal of ['learn fucking python', 'chutiya maths', 'bhosdike coding', 'punda physics', 'lanja', 'myre', 'मादरचोद', 'புண்டை', 'sh1t', 'f*ck python', 'a$$hole', 'puta madre']) {
+  r = await goalStatus(goal);
+  check(`rude goal "${goal}" is refused (400)`, r.status === 400 && /swear/.test(r.json.message), r);
+}
+for (const goal of ['Charles Dickens novels', 'Moby Dick', 'Class 10 maths', 'History of Rome 500 BC', 'Sunni and Shia history', 'Fukushima disaster', 'Wankel engine', 'Dengue fever', 'Assam tea', 'Shitake farming', 'Python 3.11!']) {
+  r = await goalStatus(goal);
   check(`clean goal "${goal}" is allowed`, r.status === 200, r);
 }
 
