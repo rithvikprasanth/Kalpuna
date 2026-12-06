@@ -1,6 +1,6 @@
-# Contributing to Ekagra
+# Contributing to Kalpuna
 
-Thanks for helping. Ekagra is a small, deliberately simple app: plain HTML, CSS and vanilla JavaScript, one serverless function, and no build step. Please keep it that way unless a change clearly needs more.
+Thanks for helping. Kalpuna is a small, deliberately simple app: plain HTML, CSS and vanilla JavaScript, one serverless function, and no build step. Please keep it that way unless a change clearly needs more.
 
 ## Run it locally
 

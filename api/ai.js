@@ -1,4 +1,4 @@
-// POST /api/ai: the ONLY server code in Ekagra (a Vercel serverless function).
+// POST /api/ai: the ONLY server code in Kalpuna (a Vercel serverless function).
 // The browser sends { action, language, input }. We add the secret OpenRouter key here,
 // call a free model, check the answer has the right shape, and send back clean JSON.
 // This is NOT a general proxy: only "roadmap", "explain", "quiz" and "speak" are allowed.
@@ -185,7 +185,7 @@ async function callOpenRouter(messages, models, timeoutMs, apiKey) {
       headers: {
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
-        'X-Title': 'Ekagra',
+        'X-Title': 'Kalpuna',
       },
       body: JSON.stringify({
         model: models[0],

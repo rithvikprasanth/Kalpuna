@@ -107,7 +107,7 @@ async function main() {
   try {
     await openDB();
   } catch (err) {
-    $('#main').innerHTML = `<div class="page"><div class="alert alert-error" role="alert">Ekagra could not open its storage (IndexedDB). Private browsing mode can block it. Please use a normal window.</div></div>`;
+    $('#main').innerHTML = `<div class="page"><div class="alert alert-error" role="alert">Kalpuna could not open its storage (IndexedDB). Private browsing mode can block it. Please use a normal window.</div></div>`;
     return;
   }
 

@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Ekagra: free AI study planner",
-  "short_name": "Ekagra",
+  "name": "Kalpuna: free AI study planner",
+  "short_name": "Kalpuna",
   "description": "A free, private study planner: AI roadmaps, Pomodoro, focus blocks and a PDF reader with an AI Study Buddy. Your data stays on your device.",
   "lang": "en",
   "start_url": "/#/dashboard",

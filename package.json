@@ -2,7 +2,7 @@
   "name": "learnpath",
   "version": "1.0.0",
   "private": true,
-  "description": "Ekagra: a free, private, AI-powered study planner (vanilla JS + one Vercel function).",
+  "description": "Kalpuna: a free, private, AI-powered study planner (vanilla JS + one Vercel function).",
   "type": "module",
   "engines": {
     "node": ">=18"
@@ -21,7 +21,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/rithvikprasanth/Ekagra.git"
+    "url": "git+https://github.com/rithvikprasanth/Kalpuna.git"
   },
   "homepage": "https://ekagra-study.vercel.app",
   "keywords": [

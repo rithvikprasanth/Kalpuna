@@ -85,7 +85,7 @@ function emit() {
   const snap = getTimer();
   listeners.forEach((fn) => fn(snap));
   // Show the countdown in the tab title while running.
-  const base = 'Ekagra';
+  const base = 'Kalpuna';
   if (snap.status === 'running') {
     const total = Math.ceil(snap.remaining / 1000);
     document.title = `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')} ${snap.label} | ${base}`;
@@ -246,7 +246,7 @@ function announce(finished, next) {
   const text = finished === 'focus' ? `Focus session done. Time for a ${PHASE_LABEL[next].toLowerCase()}.` : 'Break over. Ready to focus?';
   if (settings.notify && 'Notification' in window && Notification.permission === 'granted') {
     try {
-      new Notification('Ekagra', { body: text, tag: 'learnpath-pomodoro' });
+      new Notification('Kalpuna', { body: text, tag: 'learnpath-pomodoro' });
     } catch {
       /* some browsers only allow notifications from a service worker */
     }

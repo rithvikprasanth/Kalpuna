@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an idea for Ekagra
+about: Suggest an idea for Kalpuna
 labels: enhancement
 ---
 

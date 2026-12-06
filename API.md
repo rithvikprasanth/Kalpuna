@@ -1,4 +1,4 @@
-# Ekagra: data model and API contract
+# Kalpuna: data model and API contract
 
 All study data lives in the browser (IndexedDB database `learnpath`, version 1). There are no users and no server database.
 

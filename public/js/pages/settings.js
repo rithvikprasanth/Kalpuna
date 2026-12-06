@@ -77,23 +77,23 @@ export async function render(root) {
         <section class="card" aria-labelledby="s-data">
           <div class="card-header"><h2 id="s-data">Your data</h2></div>
           <div class="stack">
-            <div class="row-between small"><span>Storage used by Ekagra</span><span class="strong">${est ? formatBytes(est.usage) : 'Unknown'}</span></div>
+            <div class="row-between small"><span>Storage used by Kalpuna</span><span class="strong">${est ? formatBytes(est.usage) : 'Unknown'}</span></div>
             <div class="row-between small"><span>PDFs (${materials.length})</span><span class="strong">${formatBytes(pdfBytes)}</span></div>
             <hr class="divider">
             <div class="setting-row"><div><p class="small strong">Export data</p><p class="xs muted">Download a JSON backup of roadmaps, progress, sessions, blocks and quizzes. PDFs are not included.</p></div>
               <button class="btn btn-secondary btn-sm" id="s-export">${icon('download')}Export</button></div>
-            <div class="setting-row"><div><p class="small strong">Import data</p><p class="xs muted">Restore a Ekagra backup. This replaces your current data (PDFs stay).</p></div>
+            <div class="setting-row"><div><p class="small strong">Import data</p><p class="xs muted">Restore a Kalpuna backup. This replaces your current data (PDFs stay).</p></div>
               <label class="btn btn-secondary btn-sm" for="s-import-file">${icon('upload')}Import</label>
               <input type="file" id="s-import-file" accept=".json,application/json" class="sr-only"></div>
-            <div class="setting-row"><div><p class="small strong">Reset all data</p><p class="xs muted">Delete everything Ekagra stored in this browser, including PDFs.</p></div>
+            <div class="setting-row"><div><p class="small strong">Reset all data</p><p class="xs muted">Delete everything Kalpuna stored in this browser, including PDFs.</p></div>
               <button class="btn btn-danger btn-sm" id="s-reset">${icon('trash')}Reset</button></div>
           </div>
         </section>
 
         <section class="card" aria-labelledby="s-about">
-          <div class="card-header"><h2 id="s-about">About Ekagra</h2><span class="badge">${icon('heart')}Open source</span></div>
+          <div class="card-header"><h2 id="s-about">About Kalpuna</h2><span class="badge">${icon('heart')}Open source</span></div>
           <div class="stack">
-            <p class="small">Ekagra is built for students who can't afford paid coaching or study apps, especially first-generation learners and students in smaller towns.</p>
+            <p class="small">Kalpuna is built for students who can't afford paid coaching or study apps, especially first-generation learners and students in smaller towns.</p>
             <ul class="impact-list">
               <li>${icon('heart')}<span><strong>Free and open source.</strong> No subscription, no ads, no payment and no sign-up. The code is MIT-licensed on GitHub, so anyone can read it, run it or improve it.</span></li>
               <li>${icon('lock')}<span><strong>Private by design.</strong> No accounts and no database of students. PDFs and progress stay in your browser. Only the text of one page is sent to the AI, and only when you click an AI button. Read aloud sends the short summary for speech only if your device has no voice for your language.</span></li>
@@ -185,7 +185,7 @@ export async function render(root) {
   $('#s-key-remove', page).addEventListener('click', () => {
     setUserKey('');
     keyState();
-    toast('Key removed. Ekagra will use the shared AI again.', 'success');
+    toast('Key removed. Kalpuna will use the shared AI again.', 'success');
   });
 
   // AI usage: show today's count and let the student reset it.
@@ -207,7 +207,7 @@ export async function render(root) {
     const data = { app: 'learnpath', version: 1, exportedAt: new Date().toISOString(), stores: {} };
     for (const name of EXPORT_STORES) data.stores[name] = await getAll(name);
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `ekagra-backup-${dateKey()}.json` });
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `kalpuna-backup-${dateKey()}.json` });
     document.body.append(a);
     a.click();
     a.remove();
@@ -226,7 +226,7 @@ export async function render(root) {
       data = JSON.parse(await file.text());
       if (data?.app !== 'learnpath' || typeof data.stores !== 'object') throw new Error('bad');
     } catch {
-      toast('This is not a Ekagra backup file.', 'error');
+      toast('This is not a Kalpuna backup file.', 'error');
       return;
     }
     // Check the WHOLE file before touching any data, so a damaged backup can never wipe what is there now.
@@ -257,7 +257,7 @@ export async function render(root) {
 
   // Reset
   $('#s-reset', page).addEventListener('click', async () => {
-    const ok = await confirmModal({ title: 'Reset all data?', message: 'This permanently deletes all roadmaps, PDFs, progress, sessions, blocks, quizzes and settings stored by Ekagra in this browser. Export a backup first if you want to keep it. This cannot be undone.', confirmLabel: 'Delete everything', danger: true });
+    const ok = await confirmModal({ title: 'Reset all data?', message: 'This permanently deletes all roadmaps, PDFs, progress, sessions, blocks, quizzes and settings stored by Kalpuna in this browser. Export a backup first if you want to keep it. This cannot be undone.', confirmLabel: 'Delete everything', danger: true });
     if (!ok) return;
     await clearAll();
     try {

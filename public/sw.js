@@ -1,4 +1,4 @@
-// sw.js: the service worker that lets Ekagra be installed and open without internet.
+// sw.js: the service worker that lets Kalpuna be installed and open without internet.
 //
 // How it works (plain words):
 // - On install it saves a copy of the app's own files (the "app shell") in the browser cache.

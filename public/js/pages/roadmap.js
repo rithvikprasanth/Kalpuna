@@ -22,7 +22,7 @@ export async function render(root, { query }) {
       ${emptyState({
         iconName: 'map',
         title: 'No roadmap yet',
-        text: 'Tell Ekagra what you want to learn, your level and how much time you have. The AI builds a week-by-week plan for you.',
+        text: 'Tell Kalpuna what you want to learn, your level and how much time you have. The AI builds a week-by-week plan for you.',
         action: `<button class="btn btn-primary" data-new>${icon('plus')}Create my first roadmap</button>`,
       })}</div>`;
     root.querySelector('[data-new]').addEventListener('click', openCreateForm);

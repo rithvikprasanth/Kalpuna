@@ -105,7 +105,7 @@ export async function render(root) {
 function header(path) {
   const today = new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
   return `<header class="page-header">
-    <div><h1>${today}</h1><p>${path ? `Active roadmap: ${esc(path.title)}` : 'Welcome to Ekagra. Start by creating a roadmap.'}</p></div>
+    <div><h1>${today}</h1><p>${path ? `Active roadmap: ${esc(path.title)}` : 'Welcome to Kalpuna. Start by creating a roadmap.'}</p></div>
     <div class="page-actions">
       <a class="btn btn-secondary" href="#/materials">${icon('book')}Read</a>
       <a class="btn btn-primary" href="#/pomodoro">${icon('play')}Start focusing</a>
