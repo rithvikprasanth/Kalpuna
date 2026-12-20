@@ -1,4 +1,4 @@
-# LearnPath progress
+# Kalpuna progress
 
 ## Phases
 - [x] Phase 0: Setup (done)
