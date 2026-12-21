@@ -487,7 +487,18 @@ svg { flex-shrink: 0; }
 
 /* Dashboard */
 .dash-hero { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: var(--space-4); }
-.dash-hero .grid-3 > :last-child { grid-column: span 2; } /* 5 stats: the last one fills the row */
+.stat-action { align-self: flex-start; }
+.exam-row .input { width: auto; }
+/* Study calendar: 53 week columns of 7 day squares. Darker = more focus time that day. */
+.heatmap-scroll { overflow-x: auto; padding-bottom: var(--space-1); }
+.heatmap { display: grid; grid-template-rows: repeat(7, 12px); grid-auto-flow: column; grid-auto-columns: 12px; gap: 3px; width: max-content; }
+.hm-cell { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--fill); }
+.hm-1 { background: color-mix(in srgb, var(--brand) 30%, var(--surface)); }
+.hm-2 { background: color-mix(in srgb, var(--brand) 55%, var(--surface)); }
+.hm-3 { background: color-mix(in srgb, var(--brand) 80%, var(--surface)); }
+.hm-4 { background: var(--brand); }
+.heatmap-legend { display: flex; align-items: center; justify-content: flex-end; gap: 3px; margin-top: var(--space-2); }
+.dash-ring-card .badge { align-self: center; }
 .dash-ring-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); text-align: center; }
 .week-bars { display: flex; flex-direction: column; gap: var(--space-3); }
 .material-link { display: block; color: var(--text); text-decoration: none; border-radius: var(--radius-sm); }

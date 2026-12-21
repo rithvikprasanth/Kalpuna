@@ -5,8 +5,9 @@ import { pathProgress } from '../progress.js';
 import { startFocusFor } from '../timer.js';
 import { navigate, refresh } from '../router.js';
 import { demoButtons } from '../demo.js';
+import { parseDay, planWeek, overdueTopics, catchUp } from '../plan.js';
 import { icon } from '../icons.js';
-import { esc, openModal, confirmModal, toast, progressBar, emptyState, setLoading, clampPct, skeleton, checkNumberField, $ } from '../ui.js';
+import { esc, dateKey, openModal, confirmModal, toast, progressBar, emptyState, setLoading, clampPct, skeleton, checkNumberField, $ } from '../ui.js';
 
 const LEVELS = [
   ['beginner', 'Beginner'],
@@ -39,6 +40,8 @@ export async function render(root, { query }) {
     return;
   }
   const { path, weeks, topicPct, materials } = prog;
+  const thisWeek = planWeek(path.createdAt);
+  const overdue = overdueTopics(prog.topics, thisWeek);
 
   root.innerHTML = `<div class="page">
     ${header()}
@@ -67,10 +70,17 @@ export async function render(root, { query }) {
             </div>
           </div>
           ${progressBar({ label: 'Overall progress', percent: prog.overall })}
+          <div class="row wrap exam-row">
+            <label class="small strong" for="exam-date">Exam date</label>
+            <input class="input input-sm" type="date" id="exam-date" data-exam value="${esc(path.examDate || '')}" min="${dateKey()}">
+            <span class="xs muted">Optional. Catch up fits your plan before it.</span>
+          </div>
+          ${overdue.length ? `<div class="alert alert-warning" role="status">${icon('alert')}<p class="grow">You're in week ${thisWeek} and ${overdue.length} topic${overdue.length === 1 ? '' : 's'} from earlier weeks ${overdue.length === 1 ? "isn't" : "aren't"} done yet.</p>
+            <button class="btn btn-secondary btn-sm" type="button" data-catch-up>Catch up</button></div>` : ''}
         </div>
 
         <ol class="trail" aria-label="Weekly plan">
-          ${weeks.map((w) => weekCard(w, topicPct, materials)).join('')}
+          ${weeks.map((w) => weekCard(w, topicPct, materials, w.week === thisWeek)).join('')}
         </ol>
       </section>
     </div>
@@ -103,6 +113,7 @@ export async function render(root, { query }) {
         navigate('#/roadmap');
       }
     }
+    if (t.hasAttribute('data-catch-up')) await catchUpPath(prog, thisWeek);
     if (t.dataset.study) {
       startFocusFor(t.dataset.study, path.id);
       navigate('#/pomodoro');
@@ -110,11 +121,42 @@ export async function render(root, { query }) {
   });
 
   page.addEventListener('change', async (e) => {
+    if (e.target.matches('[data-exam]')) {
+      await put('paths', { ...path, examDate: e.target.value || null });
+      toast(e.target.value ? 'Exam date saved. The dashboard counts down to it.' : 'Exam date removed.', 'success');
+      refresh();
+      return;
+    }
     if (!e.target.matches('[data-topic-check]')) return;
     const topic = await get('topics', e.target.dataset.topicCheck);
     await put('topics', { ...topic, done: e.target.checked, doneAt: e.target.checked ? Date.now() : null });
     refresh();
   });
+}
+
+// Spread the unfinished topics over the weeks that are left: up to the exam week, or at the
+// plan's usual pace when there is no exam date. Asks first, because it moves topics between weeks.
+async function catchUpPath({ path, topics }, thisWeek) {
+  const todo = topics.filter((t) => !t.done).length;
+  const perWeek = Math.max(1, Math.ceil(topics.length / Math.max(1, path.weeks)));
+  const lastWeek = path.examDate ? planWeek(path.createdAt, parseDay(path.examDate)) : Math.max(path.weeks, thisWeek + Math.ceil(todo / perWeek) - 1);
+  if (lastWeek < thisWeek) {
+    toast('Your exam date has passed. Change it first, then catch up.', 'warning');
+    return;
+  }
+  const weeksLeft = lastWeek - thisWeek + 1;
+  const ok = await confirmModal({
+    title: 'Catch up on your plan?',
+    message: `Your ${todo} unfinished topic${todo === 1 ? '' : 's'} will be spread over ${weeksLeft === 1 ? 'this week' : `weeks ${thisWeek} to ${lastWeek}`}${path.examDate ? ', finishing before your exam' : ''}. Finished topics stay where they are. This can't be undone.`,
+    confirmLabel: 'Catch up',
+  });
+  if (!ok) return;
+  const plan = catchUp(topics, path.weekInfo || [], thisWeek, lastWeek);
+  await putMany('topics', plan.topics);
+  const weeksUsed = Math.max(...topics.map((t) => plan.topics.find((m) => m.id === t.id)?.week ?? t.week));
+  await put('paths', { ...path, weekInfo: plan.weekInfo, weeks: weeksUsed });
+  toast(`Plan updated: about ${Math.ceil(todo / weeksLeft)} topic${Math.ceil(todo / weeksLeft) === 1 ? '' : 's'} a week from now on.`, 'success');
+  refresh();
 }
 
 // ---------- pieces ----------
@@ -134,7 +176,7 @@ function pathItem(p, selected) {
   </button>`;
 }
 
-function weekCard(w, topicPct, materials) {
+function weekCard(w, topicPct, materials, isThisWeek) {
   const pct = clampPct(w.percent);
   const done = pct >= 100;
   return `<li class="week">
@@ -145,6 +187,7 @@ function weekCard(w, topicPct, materials) {
           <h3>Week ${w.week}: ${esc(w.title)}</h3>
           ${w.focus ? `<p class="week-focus">${esc(w.focus)}</p>` : ''}
         </div>
+        ${isThisWeek ? `<span class="badge badge-accent">${icon('target')}This week</span>` : ''}
         <span class="badge ${done ? 'badge-success' : pct > 0 ? 'badge-accent' : ''}">${pct}% done</span>
       </div>
       <ul class="topic-list">

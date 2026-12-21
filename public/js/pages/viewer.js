@@ -7,6 +7,7 @@ import { getSetting, LANGUAGE_OPTIONS } from '../settings.js';
 import { readAloud, stopReading } from '../speech.js';
 import { icon } from '../icons.js';
 import { esc, toast, progressBar, emptyState, alertBox, setLoading, clampPct, $, $$ } from '../ui.js';
+import { missedQuestion } from '../plan.js';
 
 const DWELL_MS = 5000; // a page counts as read after 5 seconds on it
 const ZOOM_MIN = 0.5;
@@ -304,8 +305,10 @@ export async function render(root, { param, query }) {
 
       if (answers.every((a) => a !== null)) {
         const score = answers.filter((a, i) => a === questions[i].correct).length;
-        await put('quiz_attempts', { id: uid(), topicId: material.topicId, materialId: material.id, page: current, score, total: questions.length, createdAt: Date.now() });
-        $('#v-quiz-score', view).innerHTML = alertBox(`You scored ${score} of ${questions.length}. Saved to your topic.`, score === questions.length ? 'success' : 'info');
+        // Wrong answers are kept so they come back for review tomorrow (see plan.js).
+        const missed = questions.filter((qq, i) => answers[i] !== qq.correct).map((qq) => missedQuestion(qq));
+        await put('quiz_attempts', { id: uid(), topicId: material.topicId, materialId: material.id, page: current, score, total: questions.length, missed, createdAt: Date.now() });
+        $('#v-quiz-score', view).innerHTML = alertBox(`You scored ${score} of ${questions.length}. Saved to your topic.${missed.length ? ` ${missed.length === 1 ? 'The one you missed comes' : 'The ones you missed come'} back for review tomorrow.` : ''}`, score === questions.length ? 'success' : 'info');
       }
     });
   }

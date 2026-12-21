@@ -4,6 +4,7 @@
 import { getAll, put, putMany, del, STORE_NAMES, KEY_PATHS } from './db.js';
 import { dateKey, setLoading, toast } from './ui.js';
 import { refresh } from './router.js';
+import { dayAfter } from './plan.js';
 
 const DAY = 86400000;
 const PREFIX = 'demo-';
@@ -60,7 +61,9 @@ export async function loadDemo() {
   await putMany('paths', others.map((p) => ({ ...p, active: false })));
   await put('paths', {
     id: pathId, title: 'Class 12 Physics: Electrostatics', goal: 'Class 12 Physics: Electrostatics', level: 'intermediate',
-    hoursPerWeek: 8, weeks: WEEKS.length, language: 'en', active: true, source: 'demo', createdAt: now - 6 * DAY,
+    hoursPerWeek: 8, weeks: WEEKS.length, language: 'en', active: true, source: 'demo',
+    createdAt: now - 15 * DAY, // week 3 now, with a week-2 topic still open: shows "behind" and Catch up
+    examDate: dateKey(new Date(now + 24 * DAY)),
     weekInfo: WEEKS.map(([title, focus], i) => ({ week: i + 1, title, focus })),
   });
 
@@ -71,8 +74,9 @@ export async function loadDemo() {
   await putMany('topics', topics);
   const t = (i) => topics[i].id;
 
-  // A week of focus sessions: [days ago, minutes]
-  const sessions = [[0, 50], [0, 25], [1, 25], [1, 25], [1, 50], [2, 25], [3, 25], [3, 50], [4, 25], [5, 25], [5, 25], [6, 25]];
+  // Focus sessions: [days ago, minutes]. The last week is busy; older ones fill in the study calendar.
+  const sessions = [[0, 50], [0, 25], [1, 25], [1, 25], [1, 50], [2, 25], [3, 25], [3, 50], [4, 25], [5, 25], [5, 25], [6, 25],
+    [8, 50], [9, 25], [10, 100], [12, 25], [13, 75], [16, 25], [19, 50], [23, 25], [26, 50], [33, 25], [40, 50]];
   await putMany('pomodoro_sessions', sessions.map(([ago, minutes], i) => ({
     id: `${PREFIX}s${i}`, topicId: t(i % 6), pathId, startedAt: now - ago * DAY - minutes * 60000, endedAt: now - ago * DAY,
     minutes, plannedMinutes: minutes, status: 'completed',
@@ -98,7 +102,9 @@ export async function loadDemo() {
   })));
   await putMany('quiz_attempts', [
     { id: `${PREFIX}q1`, topicId: t(1), materialId, page: 1, score: 3, total: 3, createdAt: now - 2 * DAY },
-    { id: `${PREFIX}q2`, topicId: t(2), materialId, page: 2, score: 2, total: 3, createdAt: now - DAY },
+    { id: `${PREFIX}q2`, topicId: t(2), materialId, page: 2, score: 2, total: 3, createdAt: now - DAY,
+      // The one question missed yesterday is due for review today.
+      missed: [{ question: 'Three charges act on a fourth. How do you find the total force on it?', options: ['Add the sizes of the forces', 'Add the forces as vectors', 'Take only the largest force', 'Multiply the forces'], correct: 1, explanation: 'Superposition: each force is worked out on its own, then they are added as vectors.', step: 0, dueAt: dayAfter(now) }] },
   ]);
   await put('settings', { key: `reader:${materialId}`, value: { page: 3, zoom: 1.2 } });
   return pathId;

@@ -9,7 +9,7 @@
 //   saved in IndexedDB by the app itself. Your study data never goes through this file.
 //
 // Bump VERSION when the list below changes, so old caches are cleaned up.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `learnpath-${VERSION}`;
 const NETWORK_TIMEOUT_MS = 4000;
 
@@ -25,6 +25,8 @@ const APP_SHELL = [
   '/js/charts.js',
   '/js/db.js',
   '/js/demo.js',
+  '/js/plan.js',
+  '/js/review.js',
   '/js/icons.js',
   '/js/pdf-loader.js',
   '/js/progress.js',

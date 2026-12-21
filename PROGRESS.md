@@ -40,6 +40,13 @@ Phase 4: polish pass and final README (see git log)
 
 - Removed the "free for a limited time" notice, the paywall switch and public/js/plan.js: the project is open source (MIT). DAILY_LIMIT (15 per browser) lives in ai-client.js; the server allows 50 per IP so shared Wi-Fi works.
 
+## Update 2026-12-21 (portfolio features)
+- Spaced review: wrong quiz answers are saved on their quiz_attempts record (`missed`), due after 1, 3, 7 days (public/js/plan.js, public/js/review.js). No new IndexedDB store, so no DB version bump.
+- Exam date + Catch up on the roadmap (path.examDate, "YYYY-MM-DD"); week N counts from the day the roadmap was made.
+- Study calendar on the dashboard: a CSS grid, not chart.js (chart.js has no calendar chart without an extra plugin).
+- Tests badge in the README for the existing GitHub Actions workflow; tests/plan.js added to `npm run smoke`.
+- Note: public/js/plan.js is a new file; the old one (the removed paywall switch) has nothing to do with it.
+
 ## Known issues
 - Server rate limit is per function instance (in memory); a persistent store (Upstash/Vercel KV) would make it exact.
 - Free models can still be busy at peak times; the app retries automatically and then asks the student to try again.

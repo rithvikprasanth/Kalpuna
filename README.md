@@ -9,6 +9,7 @@ Tell it what you want to learn and it plans your weeks. Then study with a focus 
 
 [**Open the live app**](https://kalpuna.vercel.app) &nbsp;|&nbsp; [API reference](API.md) &nbsp;|&nbsp; [Contributing](CONTRIBUTING.md)
 
+[![Tests](https://github.com/rithvikprasanth/Kalpuna/actions/workflows/ci.yml/badge.svg)](https://github.com/rithvikprasanth/Kalpuna/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/license-MIT-005bb5)
 ![No build step](https://img.shields.io/badge/build-none-136a29)
 ![Vanilla JS](https://img.shields.io/badge/frontend-vanilla%20JS-f7df1e?logoColor=black)
@@ -68,7 +69,9 @@ Most study apps want a subscription, an account and your data. We built Kalpuna 
 | **Focus blocks** | Plan study time for a date and time, linked to a topic, and see it by day or by week. Press **Start** when it's time and the timer runs for that block. A chart shows your focus time for the week. |
 | **Reader** | Upload a PDF (up to 20 MB) to a topic, or just as general reading. It's saved in your browser. Zoom, use the keyboard to turn pages, and it opens again where you stopped. |
 | **AI Study Buddy** | **Explain simply** gives you about 5 short points about the page. **Quiz me** asks 3 multiple-choice questions and saves your score. **Read aloud** reads the explanation to you. If a page is only a scanned picture with no text, it tells you instead of asking the AI. |
-| **Dashboard** | Everything at a glance: overall progress, focus time today and this week, your study streak, quiz average, pages read, progress by week and what's coming up next. |
+| **Dashboard** | Everything at a glance: overall progress, focus time today and this week, your study streak, quiz average, pages read, progress by week, what's coming up next, and a study calendar of the whole year. |
+| **Review** | Quiz questions you get wrong come back on the Dashboard after 1 day, then 3, then 7. Get one right on the 7-day review and it's learned. No AI needed. |
+| **Exam date** | Add an exam date to a roadmap and the Dashboard counts down to it. Fall behind and **Catch up** spreads your unfinished topics over the weeks that are left. |
 | **Demo data** | One click fills the app with a sample plan so you can look around before making your own. One click clears it again. |
 | **Settings** | Timer lengths, theme, AI language, the easy-to-read font, large text, your own AI key, backup and restore, and a reset button. |
 
@@ -119,6 +122,7 @@ A few decisions that took the most thought, and where to find them.
 
 - **A timer that can't drift.** Browsers slow down `setInterval` in background tabs, so counting ticks loses minutes. The timer saves the moment a phase ends and works out what's left from `Date.now()` every time it draws. It survives a refresh, a sleeping laptop and a second tab. See [`timer.js`](public/js/timer.js).
 - **Progress you have to earn.** A page counts as read only after 5 seconds on it, so flicking through a PDF doesn't fake progress. Pages roll up into the PDF's %, then the topic, the week and the whole roadmap. See [`viewer.js`](public/js/pages/viewer.js) and [`progress.js`](public/js/progress.js).
+- **Review on a schedule.** Missed quiz questions come back after 1, 3 and 7 days, the spaced practice that research rates among the best ways to remember. The rules are plain functions in [`plan.js`](public/js/plan.js) with their own tests, and the questions are saved on the quiz they came from, so no database change was needed.
 - **Private because there's no server to leak.** Roadmaps, PDFs and progress live in IndexedDB in your browser, behind one small wrapper ([`db.js`](public/js/db.js)). There are no accounts and no database. The only thing that leaves the device is the text of one page, and only when you press an AI button.
 - **AI that's taught, then checked.** Each action has its own prompt with the exact JSON shape and a worked example ([`prompts.js`](api/prompts.js)). The server pulls the JSON out of the reply, validates every field and asks once more if it's wrong. The browser checks it again before saving. A plan is never made up behind your back.
 - **It says no when it should.** Gibberish goals get a polite refusal from the model itself (`unclear_goal`), and rude goals are caught before any AI call by a filter that knows Hinglish, Indian-language swear words and disguises like `$h1t`. Neither one uses up your daily requests. See [`ai.js`](api/ai.js).
@@ -167,7 +171,7 @@ No key yet? Set `AI_MOCK=1` in `.env` to get sample AI answers without calling O
 
 ## Try it in 5 minutes
 
-In a hurry? Press **Explore with demo data** on the Dashboard or Roadmap page. It loads a half-finished Physics plan with a PDF, focus time and quiz scores, and **Clear demo data** removes it without touching anything of yours.
+In a hurry? Press **Explore with demo data** on the Dashboard or Roadmap page. It loads a half-finished Physics plan with a PDF, focus time, quiz scores, a question to review, an exam date and a week to catch up on, and **Clear demo data** removes it without touching anything of yours.
 
 1. Go to **Roadmap** and make a new one: "Learn Python basics", Beginner, 5 hours a week, 3 weeks. Tick a topic and watch its week fill up.
 2. Press **Study** on a topic and the timer starts. Refresh the page and notice the timer hasn't lost any time.
@@ -191,6 +195,7 @@ public/vendor/          pdf.js, chart.js and fonts (copied by npm run vendor)
 dev-server.js           local server: static files + POST /api/ai
 tests/smoke.js          API checks
 tests/timer.js          timer checks (runs the real timer with a fake clock)
+tests/plan.js           review schedule and catch-up checks
 .github/workflows/ci.yml   runs npm run smoke on every push and pull request
 docs/                   logo and the screenshots in this README
 ```

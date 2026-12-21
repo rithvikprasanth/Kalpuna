@@ -106,6 +106,16 @@ export async function focusMinutesByDay() {
   return byDay;
 }
 
+// Study per local day, from focus sessions and pages read: { 'YYYY-MM-DD': { minutes, pages } }.
+// Used by the streak and the study calendar.
+export async function studyActivity() {
+  const days = {};
+  const day = (key) => (days[key] ||= { minutes: 0, pages: 0 });
+  Object.entries(await focusMinutesByDay()).forEach(([key, minutes]) => (day(key).minutes += minutes));
+  (await getAll('page_progress')).filter((r) => r.completed).forEach((r) => day(dateKey(r.visitedAt)).pages++);
+  return days;
+}
+
 // Monday of the week that contains `date`.
 export function startOfWeek(date = new Date()) {
   const d = new Date(date);
