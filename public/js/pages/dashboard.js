@@ -150,10 +150,11 @@ function header(path) {
 // Days in a row (ending today, or yesterday if today has no study yet) with study activity:
 // a focus session or a page read.
 function studyStreak(activity) {
+  const studied = (d) => activity[dateKey(d)]?.minutes > 0 || activity[dateKey(d)]?.pages > 0;
   let streak = 0;
   let d = new Date();
-  if (!activity[dateKey(d)]) d = addDays(d, -1);
-  while (activity[dateKey(d)]) {
+  if (!studied(d)) d = addDays(d, -1);
+  while (studied(d)) {
     streak++;
     d = addDays(d, -1);
   }

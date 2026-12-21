@@ -122,9 +122,10 @@ export async function render(root, { query }) {
 
   page.addEventListener('change', async (e) => {
     if (e.target.matches('[data-exam]')) {
-      await put('paths', { ...path, examDate: e.target.value || null });
-      toast(e.target.value ? 'Exam date saved. The dashboard counts down to it.' : 'Exam date removed.', 'success');
-      refresh();
+      // Saved quietly, without re-rendering: typing a date fires "change" for each complete date
+      // (0002, 0020, ... 2027), and rebuilding the field would cut the typing off.
+      const latest = await get('paths', path.id);
+      await put('paths', { ...latest, examDate: e.target.value || null });
       return;
     }
     if (!e.target.matches('[data-topic-check]')) return;
@@ -136,7 +137,8 @@ export async function render(root, { query }) {
 
 // Spread the unfinished topics over the weeks that are left: up to the exam week, or at the
 // plan's usual pace when there is no exam date. Asks first, because it moves topics between weeks.
-async function catchUpPath({ path, topics }, thisWeek) {
+async function catchUpPath({ path: shown, topics }, thisWeek) {
+  const path = await get('paths', shown.id); // the exam date may have changed since the page was drawn
   const todo = topics.filter((t) => !t.done).length;
   const perWeek = Math.max(1, Math.ceil(topics.length / Math.max(1, path.weeks)));
   const lastWeek = path.examDate ? planWeek(path.createdAt, parseDay(path.examDate)) : Math.max(path.weeks, thisWeek + Math.ceil(todo / perWeek) - 1);

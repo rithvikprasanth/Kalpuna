@@ -131,7 +131,9 @@ export async function clearDemo() {
     const key = KEY_PATHS[store];
     for (const row of await getAll(store)) {
       const id = String(row[key]);
-      if (id.startsWith(PREFIX) || id.startsWith(`reader:${PREFIX}`)) await del(store, row[key]);
+      // Also rows the visitor made while exploring (a quiz on the demo PDF, a focus session on a demo topic).
+      const linked = [row.pathId, row.topicId, row.materialId].some((v) => String(v || '').startsWith(PREFIX));
+      if (id.startsWith(PREFIX) || id.startsWith(`reader:${PREFIX}`) || linked) await del(store, row[key]);
     }
   }
   const rest = (await getAll('paths')).sort((a, b) => b.createdAt - a.createdAt);
